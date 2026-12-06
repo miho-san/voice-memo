@@ -85,6 +85,24 @@ audio{width:100%}
 .txh{font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 6px}
 .tx{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.7;padding:10px 12px}
 .keep{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:10px;cursor:pointer}
+/* ai consult */
+.selbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6}
+.selbar[hidden]{display:none}
+.aibtn{width:100%;max-width:528px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:14px;cursor:pointer}
+.aibtn:disabled{opacity:.45;cursor:default}
+.panel.left{text-align:left;max-height:92%;overflow:auto}
+.aih{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.aix{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;padding:8px 10px;margin:6px 0}
+.aibtns{display:flex;gap:10px;margin-top:6px}
+.aib{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;border-radius:12px;padding:12px;cursor:pointer}
+.aib.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.aib:disabled{opacity:.45;cursor:default}
+.aib.mic{width:100%;margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.aib.mic.on{background:var(--rec);border-color:var(--rec);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .aib.pri,:root:not([data-theme="light"]) .aibtn{color:#0e1524}}
 /* recorder sheet */
 .sheet{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet[hidden]{display:none}
@@ -119,6 +137,19 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     <div class="live" id="live" aria-live="polite"></div>
     <p class="hint" id="hint">録音中…</p>
     <label class="keep"><input type="checkbox" id="keep"> 音声も保存する</label>
+  </div>
+</div>
+<div class="selbar" id="selbar" hidden><button class="aibtn" id="aibtn" disabled>AIに相談</button></div>
+<div class="sheet" id="aisheet" hidden>
+  <div class="panel left" role="dialog" aria-label="AIに相談">
+    <div class="aih"><strong>AIに相談</strong><button class="hbtn" id="aiclose">閉じる</button></div>
+    <div class="txh">相談したいこと</div>
+    <textarea class="tx" id="aix" rows="4" placeholder="話すか、入力してください。例:このメモをもとに記事を書きたい。構成を考えて"></textarea>
+    <button class="aib mic" id="aimic"></button>
+    <div class="txh">AIに送る内容(編集できます)</div>
+    <textarea class="tx" id="aiprev" rows="8"></textarea>
+    <p class="hint" id="aimsg"></p>
+    <div class="aibtns"><button class="aib" id="aicopy">コピー</button><button class="aib pri" id="aishare">Claudeなどに送る</button></div>
   </div>
 </div>
 <script>
@@ -191,7 +222,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     return memos;
   }
   function renderHd(){
-    hd.innerHTML='';
+    hd.innerHTML='';selbar.hidden=!selMode;
     if(!selMode){
       hd.appendChild(el('h1','','ボイスメモ'));
       hd.appendChild(el('span','count',memos.length?memos.length+'件':''));
@@ -199,6 +230,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
       return;
     }
     var n=Object.keys(sel).length;
+    aibtn.disabled=!n;aibtn.textContent=n?'AIに相談('+n+'件)':'AIに相談(メモを選んでください)';
     var cx=el('button','hbtn','キャンセル');
     cx.addEventListener('click',function(){selMode=false;sel={};confirmDel=false;showHome()});
     var all=el('button','hbtn','すべて');
@@ -329,7 +361,8 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
   var keepEl=$('keep');try{keepEl.checked=localStorage.getItem('vm-keep')==='1'}catch(e){}
   keepEl.addEventListener('change',function(){try{localStorage.setItem('vm-keep',keepEl.checked?'1':'0')}catch(e){}});
   /* speech to text: live dictation while recording */
-  function updLive(){live.textContent=tFinal+tPart;live.scrollTop=live.scrollHeight}
+  var sttSink=null;
+  function updLive(){if(sttSink){sttSink(tFinal+tPart);return}live.textContent=tFinal+tPart;live.scrollTop=live.scrollHeight}
   try{if(window.claude&&claude.use)claude.use('dictation').then(function(d){dict=d;if(!d)return;d.onPartial(function(e){tPart=e.text||'';updLive()});d.onFinal(function(e){tFinal+=e.text||'';tPart='';updLive()})}).catch(function(){})}catch(e){}
   function sttStart(){
     tFinal='';tPart='';tBase='';updLive();sttMode='';
@@ -345,6 +378,42 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     if(srec){var s=srec;srec=null;try{s.stop()}catch(e){}}
     return new Promise(function(r){setTimeout(r,m==='s'?600:0)});
   }
+  /* consult AI: speak or type a question, attach selected memos, then copy / share */
+  var selbar=$('selbar'),aibtn=$('aibtn'),aisheet=$('aisheet'),aix=$('aix'),aimic=$('aimic'),aiprev=$('aiprev'),aimsg=$('aimsg'),aicopy=$('aicopy'),aishare=$('aishare');
+  var aiBase='',listening=false;
+  function chosenMemos(){return memos.filter(function(m){return sel[m.id]}).sort(function(a,b){return a.created-b.created})}
+  function buildPrompt(){
+    var all=chosenMemos(),t=all.filter(function(m){return m.text}),x=aix.value.trim();
+    var p='次のメモをもとに相談させてください。\n\n■相談したいこと\n'+(x||'(未入力)')+'\n\n■メモ('+t.length+'件)\n\n';
+    t.forEach(function(m,i){p+='【メモ'+(i+1)+'】'+whenLong(m.created)+'\n'+m.text+'\n\n'});
+    aiprev.value=t.length?p.trim():'';
+    var skipped=all.length-t.length;
+    aicopy.disabled=aishare.disabled=!t.length;
+    aimsg.textContent=!t.length?'選んだメモに文字起こしがありません。':(skipped?'文字起こしのない音声メモ'+skipped+'件は含まれていません。':'コピーして、Claudeアプリに貼り付けて送信してください。');
+  }
+  function micUI(){aimic.classList.toggle('on',listening);aimic.innerHTML=MIC+' '+(listening?'話し終わったら止める':'音声で入力')}
+  function micStop(){
+    if(!listening)return Promise.resolve();
+    listening=false;micUI();
+    return sttStop().then(function(){sttSink=null});
+  }
+  aimic.addEventListener('click',function(){
+    if(listening){micStop();return}
+    aiBase=aix.value?aix.value.replace(/\s+$/,'')+'\n':'';
+    sttSink=function(t){aix.value=aiBase+t;buildPrompt()};
+    sttStart();
+    if(!sttMode){sttSink=null;aimsg.textContent='この環境では音声入力できません。文字で入力してください。';return}
+    listening=true;micUI();
+  });
+  aix.addEventListener('input',function(){if(listening)micStop();buildPrompt()});
+  aibtn.addEventListener('click',function(){if(!Object.keys(sel).length)return;aix.value='';aisheet.hidden=false;listening=false;micUI();buildPrompt()});
+  $('aiclose').addEventListener('click',function(){micStop();aisheet.hidden=true});
+  function copyText(t){
+    var p=(navigator.clipboard&&navigator.clipboard.writeText)?navigator.clipboard.writeText(t):Promise.reject();
+    return p.catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)});
+  }
+  aicopy.addEventListener('click',function(){micStop().then(function(){return copyText(aiprev.value)}).then(function(){aimsg.textContent='コピーしました。Claudeアプリに貼り付けて送信してください。'})});
+  if(navigator.share){aishare.addEventListener('click',function(){micStop().then(function(){navigator.share({text:aiprev.value}).catch(function(){})})})}else{aishare.style.display='none'}
   fab.addEventListener('click',start);
   $('stop').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=false;halt()}else{sheet.hidden=true}});
   $('cancel').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=true;halt()}else{sheet.hidden=true}});

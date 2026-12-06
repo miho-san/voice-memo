@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ボイスメモ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#fff;--surface:#f4f6f9;--ink:#14213d;--muted:#8792a5;--line:#e6eaf0;--rec:#e63946;--accent:#2a9d8f;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e1524;--surface:#18223a;--ink:#eaf0fb;--muted:#93a0b8;--line:#232f4a;--rec:#ff5a67;--accent:#4cc3b4}
+}
+:root[data-theme="dark"]{--bg:#0e1524;--surface:#18223a;--ink:#eaf0fb;--muted:#93a0b8;--line:#232f4a;--rec:#ff5a67;--accent:#4cc3b4}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.5}
+.app{max-width:560px;margin:0 auto;min-height:100%;position:relative}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+header h1{font-size:20px;font-weight:700;margin:0;flex:1}
+.count{font-size:13px;color:var(--muted)}
+.back{border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;padding:0 8px 0 0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0 0 110px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;border-bottom:1px solid var(--line)}
+.row:hover{background:var(--surface)}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+.mid{flex:1;min-width:0}
+.name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;margin-top:1px}
+.when{font-size:12px;color:var(--muted);align-self:flex-start;margin-top:4px;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:64px 24px;font-size:14px}
+
+.tabs{display:flex;margin:0;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 0;cursor:pointer;border-bottom:3px solid transparent}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.cal{padding:12px 12px 4px}
+.calnav{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 8px}
+.calttl{font-weight:700;font-size:17px}
+.calbtn{border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;width:40px;height:40px;border-radius:50%;cursor:pointer}
+.calbtn:hover{background:var(--surface)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
+.wd{font-size:12px;color:var(--muted);padding:4px 0}
+.wd.sun{color:#e5586b}.wd.sat{color:#4b7de0}
+.day{position:relative;border:0;background:transparent;color:inherit;font:inherit;height:46px;display:grid;place-items:center;cursor:pointer;padding:0}
+.dn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.day.today .dn{font-weight:700;box-shadow:inset 0 -3px 0 -1px var(--muted)}
+.day.has .dn{background:var(--accent);color:#fff;font-weight:700}
+.day.sel .dn{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.badge{position:absolute;top:1px;right:calc(50% - 24px);min-width:16px;height:16px;border-radius:8px;background:var(--rec);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.dayh{font-size:14px;font-weight:700;color:var(--muted);margin:10px 16px 6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day.has .dn{color:#0e1524}}
+:root[data-theme="dark"] .day.has .dn{color:#0e1524}
+/* fab */
+.fab{position:fixed;right:max(20px,calc(50% - 280px + 20px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border-radius:50%;border:0;background:var(--rec);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:6}
+
+/* detail */
+.detail{padding:24px 16px}
+.detail .av{width:88px;height:88px;margin:8px auto 16px}
+.ttl{display:block;width:100%;text-align:center;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:6px 0}
+.dm{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 20px}
+audio{width:100%}
+.del{display:block;margin:28px auto 0;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;border-radius:10px;padding:8px 18px;cursor:pointer}
+.del.warn{color:var(--rec);border-color:var(--rec)}
+
+.live{min-height:3.2em;max-height:7em;overflow:auto;text-align:left;font-size:15px;line-height:1.6;margin:4px 0 8px;padding:8px 12px;background:var(--surface);border-radius:12px;color:var(--ink)}
+.live:empty{display:none}
+.txh{font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 6px}
+.tx{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.7;padding:10px 12px}
+.keep{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:10px;cursor:pointer}
+/* recorder sheet */
+.sheet{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.panel{width:100%;max-width:560px;background:var(--bg);border-radius:24px 24px 0 0;padding:28px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.time{font-size:56px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:28px}
+.stop{width:84px;height:84px;border-radius:50%;border:4px solid var(--rec);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.stop i{display:block;width:30px;height:30px;border-radius:8px;background:var(--rec)}
+.cancel{border:0;background:transparent;color:var(--muted);font:inherit;cursor:pointer;padding:10px}
+.hint{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.5em}
+.hint.err{color:var(--rec)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header id="hd"></header>
+  <main id="main"></main>
+</div>
+<button class="fab" id="fab" aria-label="新しく録音する">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+</button>
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-label="録音">
+    <div class="time" id="time">00:00</div>
+    <canvas id="meter" aria-hidden="true"></canvas>
+    <div class="ctl">
+      <button class="cancel" id="cancel">破棄</button>
+      <button class="stop" id="stop" aria-label="録音を停止して保存"><i></i></button>
+      <span style="width:52px"></span>
+    </div>
+    <div class="live" id="live" aria-live="polite"></div>
+    <p class="hint" id="hint">録音中…</p>
+    <label class="keep"><input type="checkbox" id="keep"> 音声も保存する</label>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var hd=$('hd'),main=$('main'),fab=$('fab'),sheet=$('sheet'),timeEl=$('time'),hint=$('hint'),cv=$('meter'),ctx=cv.getContext('2d');
+  var memos=[],db=null,rec=null,chunks=[],stream=null,ac=null,an=null,raf=0,t0=0,tick=0,discard=false,openId=null,pending=false,curUrl=null,view='tl',calY=null,calM=0,selDay=null,live=$('live'),dict=null,srec=null,sttMode='',tFinal='',tPart='',tBase='',txtOnly=false;
+  var COLORS=['#2a9d8f','#3d6fd9','#8b5cf6','#e07a1f','#d6456b','#4f9d3a'];
+  var MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+  /* storage */
+  function openDB(){return new Promise(function(res){try{var r=indexedDB.open('voice-memo',1);r.onupgradeneeded=function(){r.result.createObjectStore('memos',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+  function dbAll(){return new Promise(function(res){if(!db)return res([]);try{var q=db.transaction('memos').objectStore('memos').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
+  function dbPut(m){try{if(db)db.transaction('memos','readwrite').objectStore('memos').put(m)}catch(e){}}
+  function dbDel(id){try{if(db)db.transaction('memos','readwrite').objectStore('memos').delete(id)}catch(e){}}
+
+  /* helpers */
+  function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+  function day0(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
+  function whenShort(ms){
+    var d=new Date(ms),n=new Date(),diff=Math.round((day0(n)-day0(d))/864e5);
+    if(diff<=0)return hm(d);if(diff===1)return '昨日';
+    if(d.getFullYear()===n.getFullYear())return (d.getMonth()+1)+'/'+d.getDate();
+    return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  }
+  function whenLong(ms){var d=new Date(ms);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d)}
+  function color(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return COLORS[h%COLORS.length]}
+  function pickType(){if(!window.MediaRecorder)return '';var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<c.length;i++){if(MediaRecorder.isTypeSupported(c[i]))return c[i]}return ''}
+  function say(t,err){hint.textContent=t;hint.className='hint'+(err?' err':'')}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+  function dkey(ms){var d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function drawCal(){
+    var now=new Date(),todayK=dkey(now.getTime());
+    if(calY==null){calY=now.getFullYear();calM=now.getMonth()}
+    if(selDay==null)selDay=todayK;
+    var cnt={};memos.forEach(function(m){var k=dkey(m.created);cnt[k]=(cnt[k]||0)+1});
+    var box=el('div','cal'),nav=el('div','calnav');
+    var pv=el('button','calbtn','‹'),nx=el('button','calbtn','›');
+    pv.setAttribute('aria-label','前の月');nx.setAttribute('aria-label','次の月');
+    pv.addEventListener('click',function(){calM--;if(calM<0){calM=11;calY--}showHome()});
+    nx.addEventListener('click',function(){calM++;if(calM>11){calM=0;calY++}showHome()});
+    nav.appendChild(pv);nav.appendChild(el('div','calttl',calY+'年'+(calM+1)+'月'));nav.appendChild(nx);
+    box.appendChild(nav);
+    var g=el('div','grid');
+    ['日','月','火','水','木','金','土'].forEach(function(w,i){g.appendChild(el('div','wd'+(i===0?' sun':i===6?' sat':''),w))});
+    var first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate();
+    for(var i=0;i<first;i++)g.appendChild(el('div','pad'));
+    for(var d=1;d<=days;d++){(function(d){
+      var k=calY+'-'+(calM+1)+'-'+d,c=cnt[k]||0;
+      var b=el('button','day'+(c?' has':'')+(k===selDay?' sel':'')+(k===todayK?' today':''));
+      b.appendChild(el('span','dn',String(d)));
+      if(c>1)b.appendChild(el('span','badge',String(c)));
+      b.setAttribute('aria-label',(calM+1)+'月'+d+'日'+(c?' 録音'+c+'件':''));
+      b.addEventListener('click',function(){selDay=k;showHome()});
+      g.appendChild(b);
+    })(d)}
+    box.appendChild(g);main.appendChild(box);
+    var p=selDay.split('-');
+    main.appendChild(el('h2','dayh',(+p[1])+'月'+(+p[2])+'日の録音'));
+    var list=memos.filter(function(m){return dkey(m.created)===selDay});
+    if(!list.length)main.appendChild(el('div','empty','この日の録音はありません'));
+    return list;
+  }
+
+  /* views */
+  function showHome(){
+    openId=null;pending=false;
+    if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
+    fab.hidden=false;
+    hd.innerHTML='';hd.appendChild(el('h1','','ボイスメモ'));hd.appendChild(el('span','count',memos.length?memos.length+'件':''));
+    main.innerHTML='';
+    var tabs=el('div','tabs');
+    [['tl','タイムライン'],['cal','カレンダー']].forEach(function(t){
+      var b=el('button','tab'+(view===t[0]?' on':''),t[1]);
+      b.addEventListener('click',function(){view=t[0];showHome()});tabs.appendChild(b);
+    });
+    main.appendChild(tabs);
+    var src=memos;
+    if(view==='cal'){src=drawCal()}
+    else if(!memos.length){main.appendChild(el('div','empty','まだメモがありません。右下のボタンで録音を始めましょう。'));return}
+    var ul=el('ul','tl');
+    src.forEach(function(m,i){
+      var li=document.createElement('li');
+      var b=el('button','row');
+      var av=el('span','av');av.style.background=color(m.id);av.innerHTML=MIC;
+      var mid=el('span','mid');
+      mid.appendChild(el('div','name',m.title));
+      mid.appendChild(el('div','sub',(m.blob?fmt(m.duration)+'  ':'')+(m.text||'音声メッセージ')));
+      b.appendChild(av);b.appendChild(mid);b.appendChild(el('span','when',whenShort(m.created)));
+      b.addEventListener('click',function(){showDetail(m.id)});
+      li.appendChild(b);ul.appendChild(li);
+    });
+    main.appendChild(ul);
+  }
+  function showDetail(id){
+    var m=memos.filter(function(x){return x.id===id})[0];if(!m)return showHome();
+    openId=id;pending=false;fab.hidden=true;
+    hd.innerHTML='';
+    var back=el('button','back','‹');back.setAttribute('aria-label','タイムラインに戻る');back.addEventListener('click',showHome);
+    hd.appendChild(back);hd.appendChild(el('h1','','メモ'));
+    main.innerHTML='';
+    var d=el('div','detail');
+    var av=el('div','av');av.style.background=color(m.id);av.innerHTML=MIC;
+    var ti=el('input','ttl');ti.value=m.title;ti.setAttribute('aria-label','タイトル');
+    ti.addEventListener('change',function(){m.title=ti.value.trim()||'無題のメモ';ti.value=m.title;dbPut(m)});
+    var au=document.createElement('audio');au.controls=true;if(m.blob){curUrl=URL.createObjectURL(m.blob);au.src=curUrl}
+    var del=el('button','del','削除');
+    del.addEventListener('click',function(){
+      if(!pending){pending=true;del.textContent='本当に削除する';del.classList.add('warn');return}
+      memos=memos.filter(function(x){return x.id!==m.id});dbDel(m.id);showHome();
+    });
+    var txh=el('div','txh','文字起こし');
+    var ta=document.createElement('textarea');ta.className='tx';ta.rows=5;ta.value=m.text||'';ta.placeholder='文字起こしはありません';ta.setAttribute('aria-label','文字起こし');
+    ta.addEventListener('change',function(){m.text=ta.value.trim();dbPut(m)});
+    d.appendChild(av);d.appendChild(ti);d.appendChild(el('div','dm',whenLong(m.created)+'  ・  '+fmt(m.duration)));if(m.blob)d.appendChild(au);d.appendChild(txh);d.appendChild(ta);d.appendChild(del);
+    main.appendChild(d);
+  }
+
+  /* meter */
+  function sizeCanvas(){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d}
+  function draw(){
+    var w=cv.width,h=cv.height,bars=40,gap=w/bars;ctx.clearRect(0,0,w,h);
+    var data=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(data);
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--rec');
+    for(var i=0;i<bars;i++){var v=data[Math.floor(i*data.length*0.6/bars)]/255,bh=Math.max(3,v*h);ctx.fillRect(i*gap+gap*.2,(h-bh)/2,gap*.6,bh)}
+    raf=requestAnimationFrame(draw);
+  }
+
+  /* recording */
+  async function start(){
+    if(!navigator.mediaDevices||!window.MediaRecorder){alert0('このブラウザでは録音に対応していません');return}
+    sheet.hidden=false;timeEl.textContent='00:00';say('マイクを準備中…');sttStart();
+    chunks=[];discard=false;
+    if(sttMode==='s'&&!keepEl.checked){
+      txtOnly=true;t0=Date.now();
+      tick=setInterval(function(){timeEl.textContent=fmt((Date.now()-t0)/1000)},250);
+      say('録音中…(文字起こし中)');return;
+    }
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    catch(e){sttStop();say('マイクを使えません。ブラウザのマイク許可を確認してください',true);return}
+    var type=pickType();rec=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
+    chunks=[];discard=false;
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=finish;
+    try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);sizeCanvas();draw()}catch(e){}
+    rec.start();t0=Date.now();
+    tick=setInterval(function(){timeEl.textContent=fmt((Date.now()-t0)/1000)},250);
+    say(sttMode?'録音中…(文字起こし中)':'録音中…(この環境では文字起こしできません)');
+  }
+  function alert0(t){sheet.hidden=false;say(t,true)}
+  function halt(){
+    clearInterval(tick);cancelAnimationFrame(raf);
+    if(txtOnly){txtOnly=false;finish();return}
+    if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;
+    if(ac){try{ac.close()}catch(e){}ac=null}
+    if(rec&&rec.state!=='inactive')rec.stop();else{sheet.hidden=true;sttStop()}
+  }
+  function finish(){
+    sheet.hidden=true;
+    var dur=(Date.now()-t0)/1000;
+    sttStop().then(function(){if(discard)return;var d=new Date();
+    var m={id:'m'+d.getTime(),title:'メモ '+(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d),created:d.getTime(),duration:dur,blob:chunks.length?new Blob(chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null};
+    m.text=(tFinal+tPart).trim();
+    if(!m.text&&!m.blob){showHome();return}
+    if(m.text&&!keepEl.checked){m.blob=null;m.title=m.text.length>16?m.text.slice(0,16)+'…':m.text}
+    memos.unshift(m);dbPut(m);showHome();});
+  }
+  var keepEl=$('keep');try{keepEl.checked=localStorage.getItem('vm-keep')==='1'}catch(e){}
+  keepEl.addEventListener('change',function(){try{localStorage.setItem('vm-keep',keepEl.checked?'1':'0')}catch(e){}});
+  /* speech to text: live dictation while recording */
+  function updLive(){live.textContent=tFinal+tPart;live.scrollTop=live.scrollHeight}
+  try{if(window.claude&&claude.use)claude.use('dictation').then(function(d){dict=d;if(!d)return;d.onPartial(function(e){tPart=e.text||'';updLive()});d.onFinal(function(e){tFinal+=e.text||'';tPart='';updLive()})}).catch(function(){})}catch(e){}
+  function sttStart(){
+    tFinal='';tPart='';tBase='';updLive();sttMode='';
+    if(dict){sttMode='d';try{dict.start().catch(function(){sttMode=''})}catch(e){sttMode=''}return}
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+    try{srec=new SR();srec.lang='ja-JP';srec.continuous=true;srec.interimResults=true;
+      srec.onresult=function(e){var f='',p='';for(var i=0;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)f+=r[0].transcript;else p+=r[0].transcript}tFinal=tBase+f;tPart=p;updLive()};
+      srec.onerror=function(){};var me=srec;srec.onend=function(){if(sttMode==='s'&&srec===me){tBase=tFinal+tPart;tPart='';try{me.start()}catch(e){}}};srec.start();sttMode='s'}catch(e){srec=null}
+  }
+  function sttStop(){
+    var m=sttMode;sttMode='';
+    if(m==='d'&&dict)return dict.stop().catch(function(){});
+    if(srec){var s=srec;srec=null;try{s.stop()}catch(e){}}
+    return new Promise(function(r){setTimeout(r,m==='s'?600:0)});
+  }
+  fab.addEventListener('click',start);
+  $('stop').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=false;halt()}else{sheet.hidden=true}});
+  $('cancel').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=true;halt()}else{sheet.hidden=true}});
+
+  openDB().then(function(d){db=d;return dbAll()}).then(function(all){memos=all.sort(function(a,b){return b.created-a.created});showHome()});
+})();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>

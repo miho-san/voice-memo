@@ -427,6 +427,24 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
   }
   aicopy.addEventListener('click',function(){micStop().then(function(){return copyText(aiprev.value)}).then(function(){aimsg.textContent='コピーしました。Claudeアプリに貼り付けて送信してください。'})});
   if(navigator.share){aishare.addEventListener('click',function(){micStop().then(function(){navigator.share({text:aiprev.value}).catch(function(){})})})}else{aishare.style.display='none'}
+  /* swipe left/right to switch メモ / 日記 */
+  (function(){
+    var x0=0,y0=0,ok=false,SECS=['memo','diary'];
+    document.addEventListener('touchstart',function(e){
+      var t=e.target;
+      ok=e.touches.length===1&&openId===null&&!selMode&&sheet.hidden&&aisheet.hidden&&!(t.closest&&t.closest('input,textarea,audio'));
+      if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY}
+    },{passive:true});
+    document.addEventListener('touchend',function(e){
+      if(!ok)return;ok=false;
+      var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
+      if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;
+      var j=SECS.indexOf(sec)+(dx<0?1:-1);
+      if(j<0||j>=SECS.length)return;
+      sec=SECS[j];selMode=false;sel={};confirmDel=false;showHome();
+      if(main.animate)main.animate([{transform:'translateX('+(dx<0?28:-28)+'px)',opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
+    },{passive:true});
+  })();
   fab.addEventListener('click',start);
   $('stop').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=false;halt()}else{sheet.hidden=true}});
   $('cancel').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=true;halt()}else{sheet.hidden=true}});

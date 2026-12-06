@@ -51,6 +51,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tabs{display:flex;margin:0;border-bottom:1px solid var(--line)}
 .tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 0;cursor:pointer;border-bottom:3px solid transparent}
 .tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.seg{display:flex;gap:6px;justify-content:flex-end;padding:10px 16px 4px}
+.segb{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:4px 14px;border-radius:999px;cursor:pointer}
+.segb.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
 .cal{padding:12px 12px 4px}
 .calnav{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 8px}
 .calttl{font-weight:700;font-size:17px}
@@ -156,7 +159,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
 (function(){
   var $=function(id){return document.getElementById(id)};
   var hd=$('hd'),main=$('main'),fab=$('fab'),sheet=$('sheet'),timeEl=$('time'),hint=$('hint'),cv=$('meter'),ctx=cv.getContext('2d');
-  var memos=[],db=null,rec=null,chunks=[],stream=null,ac=null,an=null,raf=0,t0=0,tick=0,discard=false,openId=null,pending=false,curUrl=null,view='tl',calY=null,calM=0,selDay=null,live=$('live'),dict=null,srec=null,sttMode='',tFinal='',tPart='',tBase='',txtOnly=false,selMode=false,sel={},confirmDel=false;
+  var memos=[],db=null,rec=null,chunks=[],stream=null,ac=null,an=null,raf=0,t0=0,tick=0,discard=false,openId=null,pending=false,curUrl=null,view='tl',calY=null,calM=0,selDay=null,live=$('live'),dict=null,srec=null,sttMode='',tFinal='',tPart='',tBase='',txtOnly=false,selMode=false,sel={},confirmDel=false,sec='memo';
   var COLORS=['#2a9d8f','#3d6fd9','#8b5cf6','#e07a1f','#d6456b','#4f9d3a'];
   var MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
@@ -187,7 +190,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     var now=new Date(),todayK=dkey(now.getTime());
     if(calY==null){calY=now.getFullYear();calM=now.getMonth()}
     if(selDay==null)selDay=todayK;
-    var cnt={};memos.forEach(function(m){var k=dkey(m.created);cnt[k]=(cnt[k]||0)+1});
+    var cnt={};secMemos().forEach(function(m){var k=dkey(m.created);cnt[k]=(cnt[k]||0)+1});
     var box=el('div','cal'),nav=el('div','calnav');
     var pv=el('button','calbtn','‹'),nx=el('button','calbtn','›');
     pv.setAttribute('aria-label','前の月');nx.setAttribute('aria-label','次の月');
@@ -211,22 +214,25 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     box.appendChild(g);main.appendChild(box);
     var p=selDay.split('-');
     main.appendChild(el('h2','dayh',(+p[1])+'月'+(+p[2])+'日の録音'));
-    var list=memos.filter(function(m){return dkey(m.created)===selDay});
+    var list=secMemos().filter(function(m){return dkey(m.created)===selDay});
     if(!list.length)main.appendChild(el('div','empty','この日の録音はありません'));
     return list;
   }
 
   /* views */
+  function kindOf(m){return m.kind||'memo'}
+  function secMemos(){return memos.filter(function(m){return kindOf(m)===sec})}
   function curList(){
-    if(view==='cal'){var k=selDay||dkey(Date.now());return memos.filter(function(m){return dkey(m.created)===k})}
-    return memos;
+    var sm=secMemos();
+    if(view==='cal'){var k=selDay||dkey(Date.now());return sm.filter(function(m){return dkey(m.created)===k})}
+    return sm;
   }
   function renderHd(){
     hd.innerHTML='';selbar.hidden=!selMode;
     if(!selMode){
       hd.appendChild(el('h1','','ボイスメモ'));
-      hd.appendChild(el('span','count',memos.length?memos.length+'件':''));
-      if(memos.length){var sb=el('button','hbtn','選択');sb.addEventListener('click',function(){selMode=true;sel={};confirmDel=false;showHome()});hd.appendChild(sb)}
+      hd.appendChild(el('span','count',secMemos().length?secMemos().length+'件':''));
+      if(secMemos().length){var sb=el('button','hbtn','選択');sb.addEventListener('click',function(){selMode=true;sel={};confirmDel=false;showHome()});hd.appendChild(sb)}
       return;
     }
     var n=Object.keys(sel).length;
@@ -254,18 +260,24 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     fab.hidden=selMode;
     var ids={};curList().forEach(function(m){ids[m.id]=true});
     Object.keys(sel).forEach(function(k){if(!ids[k])delete sel[k]});
-    if(!memos.length){selMode=false;sel={};confirmDel=false}
+    if(!secMemos().length){selMode=false;sel={};confirmDel=false}
     renderHd();
     main.innerHTML='';
     var tabs=el('div','tabs');
-    [['tl','タイムライン'],['cal','カレンダー']].forEach(function(t){
-      var b=el('button','tab'+(view===t[0]?' on':''),t[1]);
-      b.addEventListener('click',function(){view=t[0];showHome()});tabs.appendChild(b);
+    [['memo','メモ'],['diary','日記']].forEach(function(t){
+      var b=el('button','tab'+(sec===t[0]?' on':''),t[1]);
+      b.addEventListener('click',function(){if(sec===t[0])return;sec=t[0];selMode=false;sel={};confirmDel=false;showHome()});tabs.appendChild(b);
     });
     main.appendChild(tabs);
-    var src=memos;
+    var seg=el('div','seg');
+    [['tl','リスト'],['cal','カレンダー']].forEach(function(t){
+      var b=el('button','segb'+(view===t[0]?' on':''),t[1]);
+      b.addEventListener('click',function(){view=t[0];showHome()});seg.appendChild(b);
+    });
+    main.appendChild(seg);
+    var sm=secMemos(),src=sm;
     if(view==='cal'){src=drawCal()}
-    else if(!memos.length){main.appendChild(el('div','empty','まだメモがありません。右下のボタンで録音を始めましょう。'));return}
+    else if(!sm.length){main.appendChild(el('div','empty',sec==='diary'?'まだ日記がありません。右下のボタンで、今日のことを話してみましょう。':'まだメモがありません。右下のボタンで録音を始めましょう。'));return}
     var ul=el('ul','tl');
     src.forEach(function(m,i){
       var li=document.createElement('li');
@@ -289,8 +301,8 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     var m=memos.filter(function(x){return x.id===id})[0];if(!m)return showHome();
     openId=id;pending=false;fab.hidden=true;
     hd.innerHTML='';
-    var back=el('button','back','‹');back.setAttribute('aria-label','タイムラインに戻る');back.addEventListener('click',showHome);
-    hd.appendChild(back);hd.appendChild(el('h1','','メモ'));
+    var back=el('button','back','‹');back.setAttribute('aria-label','一覧に戻る');back.addEventListener('click',showHome);
+    hd.appendChild(back);hd.appendChild(el('h1','',kindOf(m)==='diary'?'日記':'メモ'));
     main.innerHTML='';
     var d=el('div','detail');
     var av=el('div','av');av.style.background=color(m.id);av.innerHTML=MIC;
@@ -352,7 +364,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     sheet.hidden=true;
     var dur=(Date.now()-t0)/1000;
     sttStop().then(function(){if(discard)return;var d=new Date();
-    var m={id:'m'+d.getTime(),title:'メモ '+(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d),created:d.getTime(),duration:dur,blob:chunks.length?new Blob(chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null};
+    var m={id:'m'+d.getTime(),title:(sec==='diary'?'日記 ':'メモ ')+(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d),created:d.getTime(),kind:sec,duration:dur,blob:chunks.length?new Blob(chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null};
     m.text=(tFinal+tPart).trim();
     if(!m.text&&!m.blob){showHome();return}
     if(m.text&&!keepEl.checked){m.blob=null;m.title=m.text.length>16?m.text.slice(0,16)+'…':m.text}
@@ -384,8 +396,9 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
   function chosenMemos(){return memos.filter(function(m){return sel[m.id]}).sort(function(a,b){return a.created-b.created})}
   function buildPrompt(){
     var all=chosenMemos(),t=all.filter(function(m){return m.text}),x=aix.value.trim();
-    var p='次のメモをもとに相談させてください。\n\n■相談したいこと\n'+(x||'(未入力)')+'\n\n■メモ('+t.length+'件)\n\n';
-    t.forEach(function(m,i){p+='【メモ'+(i+1)+'】'+whenLong(m.created)+'\n'+m.text+'\n\n'});
+    var lb=all.length&&all.every(function(m){return kindOf(m)==='diary'})?'日記':'メモ';
+    var p='次の'+lb+'をもとに相談させてください。\n\n■相談したいこと\n'+(x||'(未入力)')+'\n\n■'+lb+'('+t.length+'件)\n\n';
+    t.forEach(function(m,i){p+='【'+lb+(i+1)+'】'+whenLong(m.created)+'\n'+m.text+'\n\n'});
     aiprev.value=t.length?p.trim():'';
     var skipped=all.length-t.length;
     aicopy.disabled=aishare.disabled=!t.length;

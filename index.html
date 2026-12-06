@@ -26,6 +26,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic
 header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
 header h1{font-size:20px;font-weight:700;margin:0;flex:1}
 .count{font-size:13px;color:var(--muted)}
+.hbtn{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;padding:6px 8px;cursor:pointer;border-radius:8px;white-space:nowrap}
+.hbtn.warn{color:#fff;background:var(--rec)}
+.hbtn:disabled{color:var(--muted);cursor:default}
+header h1.ttlc{font-size:16px;text-align:center}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center;color:transparent;font-size:13px;font-weight:700;line-height:1}
+.row.sel{background:var(--surface)}
+.row.sel .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .row.sel .ck{color:#0e1524}}
 .back{border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;padding:0 8px 0 0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
@@ -117,7 +125,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
 (function(){
   var $=function(id){return document.getElementById(id)};
   var hd=$('hd'),main=$('main'),fab=$('fab'),sheet=$('sheet'),timeEl=$('time'),hint=$('hint'),cv=$('meter'),ctx=cv.getContext('2d');
-  var memos=[],db=null,rec=null,chunks=[],stream=null,ac=null,an=null,raf=0,t0=0,tick=0,discard=false,openId=null,pending=false,curUrl=null,view='tl',calY=null,calM=0,selDay=null,live=$('live'),dict=null,srec=null,sttMode='',tFinal='',tPart='',tBase='',txtOnly=false;
+  var memos=[],db=null,rec=null,chunks=[],stream=null,ac=null,an=null,raf=0,t0=0,tick=0,discard=false,openId=null,pending=false,curUrl=null,view='tl',calY=null,calM=0,selDay=null,live=$('live'),dict=null,srec=null,sttMode='',tFinal='',tPart='',tBase='',txtOnly=false,selMode=false,sel={},confirmDel=false;
   var COLORS=['#2a9d8f','#3d6fd9','#8b5cf6','#e07a1f','#d6456b','#4f9d3a'];
   var MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
@@ -178,11 +186,44 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
   }
 
   /* views */
+  function curList(){
+    if(view==='cal'){var k=selDay||dkey(Date.now());return memos.filter(function(m){return dkey(m.created)===k})}
+    return memos;
+  }
+  function renderHd(){
+    hd.innerHTML='';
+    if(!selMode){
+      hd.appendChild(el('h1','','ボイスメモ'));
+      hd.appendChild(el('span','count',memos.length?memos.length+'件':''));
+      if(memos.length){var sb=el('button','hbtn','選択');sb.addEventListener('click',function(){selMode=true;sel={};confirmDel=false;showHome()});hd.appendChild(sb)}
+      return;
+    }
+    var n=Object.keys(sel).length;
+    var cx=el('button','hbtn','キャンセル');
+    cx.addEventListener('click',function(){selMode=false;sel={};confirmDel=false;showHome()});
+    var all=el('button','hbtn','すべて');
+    all.addEventListener('click',function(){
+      var l=curList();confirmDel=false;
+      if(n===l.length){sel={}}else{l.forEach(function(m){sel[m.id]=true})}
+      showHome();
+    });
+    var del=el('button','hbtn'+(confirmDel?' warn':''),confirmDel?n+'件を削除する':'削除');
+    del.disabled=!n;
+    del.addEventListener('click',function(){
+      if(!confirmDel){confirmDel=true;renderHd();return}
+      memos=memos.filter(function(m){if(sel[m.id]){dbDel(m.id);return false}return true});
+      selMode=false;sel={};confirmDel=false;showHome();
+    });
+    hd.appendChild(cx);hd.appendChild(el('h1','ttlc',n?n+'件を選択中':'メモを選択'));hd.appendChild(all);hd.appendChild(del);
+  }
   function showHome(){
     openId=null;pending=false;
     if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
-    fab.hidden=false;
-    hd.innerHTML='';hd.appendChild(el('h1','','ボイスメモ'));hd.appendChild(el('span','count',memos.length?memos.length+'件':''));
+    fab.hidden=selMode;
+    var ids={};curList().forEach(function(m){ids[m.id]=true});
+    Object.keys(sel).forEach(function(k){if(!ids[k])delete sel[k]});
+    if(!memos.length){selMode=false;sel={};confirmDel=false}
+    renderHd();
     main.innerHTML='';
     var tabs=el('div','tabs');
     [['tl','タイムライン'],['cal','カレンダー']].forEach(function(t){
@@ -196,13 +237,18 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     var ul=el('ul','tl');
     src.forEach(function(m,i){
       var li=document.createElement('li');
-      var b=el('button','row');
+      var b=el('button','row'+(sel[m.id]?' sel':''));var ck=el('span','ck','✓');ck.setAttribute('aria-hidden','true');if(!selMode)ck.style.display='none';
       var av=el('span','av');av.style.background=color(m.id);av.innerHTML=MIC;
       var mid=el('span','mid');
       mid.appendChild(el('div','name',m.title));
       mid.appendChild(el('div','sub',(m.blob?fmt(m.duration)+'  ':'')+(m.text||'音声メッセージ')));
-      b.appendChild(av);b.appendChild(mid);b.appendChild(el('span','when',whenShort(m.created)));
-      b.addEventListener('click',function(){showDetail(m.id)});
+      b.appendChild(ck);b.appendChild(av);b.appendChild(mid);b.appendChild(el('span','when',whenShort(m.created)));
+      b.addEventListener('click',function(){
+        if(!selMode){showDetail(m.id);return}
+        confirmDel=false;
+        if(sel[m.id]){delete sel[m.id]}else{sel[m.id]=true}
+        b.classList.toggle('sel',!!sel[m.id]);renderHd();
+      });
       li.appendChild(b);ul.appendChild(li);
     });
     main.appendChild(ul);

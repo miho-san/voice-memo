@@ -10,125 +10,118 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
+/* ---------- base ---------- */
 :root{
-  --bg:#fff;--surface:#f4f6f9;--ink:#14213d;--muted:#8792a5;--line:#e6eaf0;--rec:#e63946;--accent:#2a9d8f;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#fff;--surface:#f4f6f9;--ink:#14213d;--muted:#8792a5;--line:#e6eaf0;
+  --rec:#e63946;--accent:#2a9d8f;--on-accent:#fff;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0e1524;--surface:#18223a;--ink:#eaf0fb;--muted:#93a0b8;--line:#232f4a;--rec:#ff5a67;--accent:#4cc3b4}
+  :root{--bg:#0e1524;--surface:#18223a;--ink:#eaf0fb;--muted:#93a0b8;--line:#232f4a;--rec:#ff5a67;--accent:#4cc3b4;--on-accent:#0e1524}
 }
-:root[data-theme="dark"]{--bg:#0e1524;--surface:#18223a;--ink:#eaf0fb;--muted:#93a0b8;--line:#232f4a;--rec:#ff5a67;--accent:#4cc3b4}
 *{box-sizing:border-box}
 html,body{height:100%}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .app{max-width:560px;margin:0 auto;min-height:100%;position:relative}
-header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-header h1{font-size:20px;font-weight:700;margin:0;flex:1}
+.empty{color:var(--muted);text-align:center;padding:64px 24px;font-size:14px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:8px;padding:14px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+header h1{flex:1;margin:0;font-size:20px;font-weight:700}
+header h1.ttlc{font-size:16px;text-align:center}
 .count{font-size:13px;color:var(--muted)}
-.hbtn{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;padding:6px 8px;cursor:pointer;border-radius:8px;white-space:nowrap}
+.hbtn{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;padding:6px 8px;border-radius:8px;white-space:nowrap;cursor:pointer}
 .hbtn.warn{color:#fff;background:var(--rec)}
 .hbtn:disabled{color:var(--muted);cursor:default}
-header h1.ttlc{font-size:16px;text-align:center}
-.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center;color:transparent;font-size:13px;font-weight:700;line-height:1}
-.row.sel{background:var(--surface)}
-.row.sel .ck{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .row.sel .ck{color:#0e1524}}
 .back{border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;padding:0 8px 0 0;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-/* timeline */
+/* ---------- tabs ---------- */
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 0;cursor:pointer}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:10px 16px 4px}
+.segb{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:4px 14px;border-radius:999px;cursor:pointer}
+.segb.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+
+/* ---------- list ---------- */
 .tl{list-style:none;margin:0;padding:0 0 110px}
-.row{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;border-bottom:1px solid var(--line)}
-.row:hover{background:var(--surface)}
-.row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.row:hover,.row.sel{background:var(--surface)}
 .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
 .mid{flex:1;min-width:0}
 .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;margin-top:1px}
-.when{font-size:12px;color:var(--muted);align-self:flex-start;margin-top:4px;white-space:nowrap}
-.empty{color:var(--muted);text-align:center;padding:64px 24px;font-size:14px}
+.sub{margin-top:1px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{align-self:flex-start;margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.ck{width:22px;height:22px;flex:none;display:grid;place-items:center;border:2px solid var(--muted);border-radius:50%;color:transparent;font-size:13px;font-weight:700;line-height:1}
+.row.sel .ck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
-.tabs{display:flex;margin:0;border-bottom:1px solid var(--line)}
-.tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 0;cursor:pointer;border-bottom:3px solid transparent}
-.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
-.seg{display:flex;gap:6px;justify-content:flex-end;padding:10px 16px 4px}
-.segb{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:4px 14px;border-radius:999px;cursor:pointer}
-.segb.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+/* ---------- calendar ---------- */
 .cal{padding:12px 12px 4px}
 .calnav{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 8px}
 .calttl{font-weight:700;font-size:17px}
-.calbtn{border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;width:40px;height:40px;border-radius:50%;cursor:pointer}
+.calbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
 .calbtn:hover{background:var(--surface)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
-.wd{font-size:12px;color:var(--muted);padding:4px 0}
+.wd{padding:4px 0;font-size:12px;color:var(--muted)}
 .wd.sun{color:#e5586b}.wd.sat{color:#4b7de0}
-.day{position:relative;border:0;background:transparent;color:inherit;font:inherit;height:46px;display:grid;place-items:center;cursor:pointer;padding:0}
-.dn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.day{position:relative;height:46px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.dn{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:15px;font-variant-numeric:tabular-nums}
 .day.today .dn{font-weight:700;box-shadow:inset 0 -3px 0 -1px var(--muted)}
-.day.has .dn{background:var(--accent);color:#fff;font-weight:700}
+.day.has .dn{background:var(--accent);color:var(--on-accent);font-weight:700}
 .day.sel .dn{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
-.badge{position:absolute;top:1px;right:calc(50% - 24px);min-width:16px;height:16px;border-radius:8px;background:var(--rec);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
-.dayh{font-size:14px;font-weight:700;color:var(--muted);margin:10px 16px 6px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day.has .dn{color:#0e1524}}
-:root[data-theme="dark"] .day.has .dn{color:#0e1524}
-/* fab */
-.fab{position:fixed;right:max(20px,calc(50% - 280px + 20px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border-radius:50%;border:0;background:var(--rec);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:6}
+.badge{position:absolute;top:1px;right:calc(50% - 24px);min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;border-radius:8px;background:var(--rec);color:#fff;font-size:10px;font-weight:700}
+.dayh{margin:10px 16px 6px;font-size:14px;font-weight:700;color:var(--muted)}
 
-/* detail */
+/* ---------- detail ---------- */
 .detail{padding:24px 16px}
 .detail .av{width:88px;height:88px;margin:8px auto 16px}
-.ttl{display:block;width:100%;text-align:center;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:6px 0}
-.dm{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 20px}
+.ttl{display:block;width:100%;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+.dm{margin:8px 0 20px;text-align:center;color:var(--muted);font-size:13px}
 audio{width:100%}
-.del{display:block;margin:28px auto 0;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;border-radius:10px;padding:8px 18px;cursor:pointer}
+.txh{margin:20px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.tx{display:block;width:100%;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.7}
+.del{display:block;margin:28px auto 0;padding:8px 18px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .del.warn{color:var(--rec);border-color:var(--rec)}
 
-.live{min-height:3.2em;max-height:7em;overflow:auto;text-align:left;font-size:15px;line-height:1.6;margin:4px 0 8px;padding:8px 12px;background:var(--surface);border-radius:12px;color:var(--ink)}
-.live:empty{display:none}
-.txh{font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 6px}
-.tx{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.7;padding:10px 12px}
-.keep{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:10px;cursor:pointer}
-/* ai consult */
-.selbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6}
-.selbar[hidden]{display:none}
-.aibtn{width:auto;min-width:180px;max-width:528px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:8px 16px;cursor:pointer}
-.aibtn:disabled{opacity:.45;cursor:default}
-.panel.left{text-align:left;max-height:92%;overflow:auto}
-.aih{display:flex;align-items:center;justify-content:space-between;font-size:17px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.aix{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;padding:8px 10px;margin:6px 0}
-.aibtns{display:flex;gap:10px;margin-top:6px}
-.aib{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;border-radius:12px;padding:12px;cursor:pointer}
-.aib.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.aib:disabled{opacity:.45;cursor:default}
-.aib.mic{width:100%;margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
-.aib.mic.on{background:var(--rec);border-color:var(--rec);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .aib.pri}
-/* recorder sheet */
-.sheet{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet[hidden]{display:none}
-.panel{width:100%;max-width:560px;background:var(--bg);border-radius:24px 24px 0 0;padding:28px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+/* ---------- record button / sheets ---------- */
+.fab{position:fixed;right:max(20px,calc(50% - 260px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:6;width:64px;height:64px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--rec);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,16,30,.55)}
+.sheet[hidden],.selbar[hidden]{display:none}
+.panel{width:100%;max-width:560px;padding:28px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--bg);text-align:center}
+.panel.left{max-height:92%;overflow:auto;text-align:left}
 .time{font-size:56px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
 canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
 .ctl{display:flex;justify-content:center;align-items:center;gap:28px}
-.stop{width:84px;height:84px;border-radius:50%;border:4px solid var(--rec);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
-.stop i{display:block;width:30px;height:30px;border-radius:8px;background:var(--rec)}
-.cancel{border:0;background:transparent;color:var(--muted);font:inherit;cursor:pointer;padding:10px}
-.hint{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.5em}
+.stop{width:84px;height:84px;display:grid;place-items:center;padding:0;border:4px solid var(--rec);border-radius:50%;background:transparent;cursor:pointer}
+.stop i{width:30px;height:30px;border-radius:8px;background:var(--rec)}
+.cancel{padding:10px;border:0;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+.live{min-height:3.2em;max-height:7em;overflow:auto;margin:4px 0 8px;padding:8px 12px;border-radius:12px;background:var(--surface);font-size:15px;line-height:1.6;text-align:left}
+.live:empty{display:none}
+.hint{min-height:1.5em;margin:12px 0 0;font-size:14px;color:var(--muted)}
 .hint.err{color:var(--rec)}
+.keep{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--muted);cursor:pointer}
+
+/* ---------- AI consult ---------- */
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.aibtn{min-width:180px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.aibtn:disabled{opacity:.45;cursor:default}
+.aih{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+.aibtns{display:flex;gap:10px;margin-top:6px}
+.aib{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.aib.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.aib.mic{flex:none;width:100%;margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:6px}
+.aib.mic.on{background:var(--rec);border-color:var(--rec);color:#fff}
+.aib:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-  <header id="hd"></header>
-  <main id="main"></main>
-</div>
-<button class="fab" id="fab" aria-label="新しく録音する">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-</button>
+<div class="app"><header id="hd"></header><main id="main"></main></div>
+
+<button class="fab" id="fab" aria-label="新しく録音する"></button>
+
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-label="録音">
     <div class="time" id="time">00:00</div>
@@ -139,12 +132,13 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
       <span style="width:52px"></span>
     </div>
     <div class="live" id="live" aria-live="polite"></div>
-    <p class="hint" id="hint">録音中…</p>
+    <p class="hint" id="hint"></p>
     <label class="keep"><input type="checkbox" id="keep"> 音声も保存する</label>
   </div>
 </div>
-<input type="file" id="impf" accept=".json,application/json" hidden>
+
 <div class="selbar" id="selbar" hidden><button class="aibtn" id="aibtn" disabled>AIに相談</button></div>
+
 <div class="sheet" id="aisheet" hidden>
   <div class="panel left" role="dialog" aria-label="AIに相談">
     <div class="aih"><strong>AIに相談</strong><button class="hbtn" id="aiclose">閉じる</button></div>
@@ -157,363 +151,657 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
     <div class="aibtns"><button class="aib" id="aicopy">コピー</button><button class="aib pri" id="aishare">Claudeなどに送る</button></div>
   </div>
 </div>
+
+<input type="file" id="impf" accept=".json,application/json" hidden>
+
 <script>
-(function(){
-  var $=function(id){return document.getElementById(id)};
-  var hd=$('hd'),main=$('main'),fab=$('fab'),sheet=$('sheet'),timeEl=$('time'),hint=$('hint'),cv=$('meter'),ctx=cv.getContext('2d');
-  var lp=false,lpT=0,memos=[],db=null,rec=null,chunks=[],stream=null,ac=null,an=null,raf=0,t0=0,tick=0,discard=false,openId=null,pending=false,curUrl=null,view='tl',calY=null,calM=0,selDay=null,live=$('live'),dict=null,srec=null,sttMode='',tFinal='',tPart='',tBase='',txtOnly=false,selMode=false,sel={},confirmDel=false,sec='memo';
-  var COLORS=['#2a9d8f','#3d6fd9','#8b5cf6','#e07a1f','#d6456b','#4f9d3a'];
-  var MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+(() => {
+'use strict';
 
-  /* storage */
-  function openDB(){return new Promise(function(res){try{var r=indexedDB.open('voice-memo',1);r.onupgradeneeded=function(){r.result.createObjectStore('memos',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
-  function dbAll(){return new Promise(function(res){if(!db)return res([]);try{var q=db.transaction('memos').objectStore('memos').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
-  function warnSave(){alert('保存に失敗しました。シークレットモードでないか、空き容量を確認してください。')}
-  function dbPut(m){try{if(!db){warnSave();return}var t=db.transaction('memos','readwrite');t.objectStore('memos').put(m);t.onerror=t.onabort=warnSave}catch(e){warnSave()}}
-  function dbDel(id){try{if(db)db.transaction('memos','readwrite').objectStore('memos').delete(id)}catch(e){}}
+/* ================= utilities ================= */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+};
+const pad = n => String(n).padStart(2, '0');
+const fmt = s => { s = Math.max(0, Math.round(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const dkey = ms => { const d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const whenLong = ms => { const d = new Date(ms); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm(d); };
+const whenShort = ms => {
+  const d = new Date(ms), n = new Date(), diff = Math.round((day0(n) - day0(d)) / 864e5);
+  if (diff <= 0) return hm(d);
+  if (diff === 1) return '昨日';
+  if (d.getFullYear() === n.getFullYear()) return (d.getMonth() + 1) + '/' + d.getDate();
+  return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+};
 
-  /* helpers */
-  function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-  function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-  function day0(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
-  function whenShort(ms){
-    var d=new Date(ms),n=new Date(),diff=Math.round((day0(n)-day0(d))/864e5);
-    if(diff<=0)return hm(d);if(diff===1)return '昨日';
-    if(d.getFullYear()===n.getFullYear())return (d.getMonth()+1)+'/'+d.getDate();
-    return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+const LABEL = { memo: 'メモ', diary: '日記' };
+const COLOR = { memo: '#2a9d8f', diary: '#8b5cf6' };
+const kindOf = m => m.kind || 'memo';
+const MIC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+/* 見出しは本文の先頭(末尾に「…」)の場合がある。その対応関係を判定する */
+const core = t => (t || '').replace(/…$/, '');
+const mirrors = m => { const c = core(m.title); return !!c && (m.text || '').startsWith(c); };
+
+/* ================= storage (IndexedDB) ================= */
+let db = null;
+const openDB = () => new Promise(res => {
+  try {
+    const r = indexedDB.open('voice-memo', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('memos', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => res(null);
+  } catch (e) { res(null); }
+});
+const dbAll = () => new Promise(res => {
+  if (!db) return res([]);
+  try {
+    const q = db.transaction('memos').objectStore('memos').getAll();
+    q.onsuccess = () => res(q.result || []);
+    q.onerror = () => res([]);
+  } catch (e) { res([]); }
+});
+const warnSave = () => alert('保存に失敗しました。シークレットモードでないか、空き容量を確認してください。');
+const dbPut = m => {
+  try {
+    if (!db) return warnSave();
+    const t = db.transaction('memos', 'readwrite');
+    t.objectStore('memos').put(m);
+    t.onerror = t.onabort = warnSave;
+  } catch (e) { warnSave(); }
+};
+const dbDel = id => { try { if (db) db.transaction('memos', 'readwrite').objectStore('memos').delete(id); } catch (e) {} };
+
+/* ================= speech to text =================
+   Android の Chrome は continuous モードだと、同じ内容が何度も結果に混ざる。
+   そこで1回の発話ごとに認識を区切り(continuous=false)、終わるたびに自動で再開する。
+   さらに、重なった文字列は join() で取り除く。 */
+const Speech = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let gen = 0, active = false, rec = null, base = '', cur = '', onText = null;
+
+  function join(acc, s) {
+    s = (s || '').trim();
+    if (!s) return acc;
+    if (!acc) return s;
+    if (s.startsWith(acc)) return s;                               // 累積(言い直し)
+    if (acc.endsWith(s) || (s.length > 3 && acc.includes(s))) return acc; // 完全な繰り返し
+    for (let k = Math.min(acc.length, s.length) - 1; k >= 4; k--)  // 前後の重なり
+      if (acc.endsWith(s.slice(0, k))) return acc + s.slice(k);
+    return acc + s;
   }
-  function whenLong(ms){var d=new Date(ms);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d)}
-  function color(m){return kindOf(m)==='diary'?'#8b5cf6':'#2a9d8f'}
-  function pickType(){if(!window.MediaRecorder)return '';var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<c.length;i++){if(MediaRecorder.isTypeSupported(c[i]))return c[i]}return ''}
-  function core(t){return (t||'').replace(/…$/,'')}
-  function mirrors(m){var c=core(m.title);return !!c&&(m.text||'').indexOf(c)===0}
-  function say(t,err){hint.textContent=t;hint.className='hint'+(err?' err':'')}
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
-  function dkey(ms){var d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-  function drawCal(){
-    var now=new Date(),todayK=dkey(now.getTime());
-    if(calY==null){calY=now.getFullYear();calM=now.getMonth()}
-    if(selDay==null)selDay=todayK;
-    var cnt={};secMemos().forEach(function(m){var k=dkey(m.created);cnt[k]=(cnt[k]||0)+1});
-    var box=el('div','cal'),nav=el('div','calnav');
-    var pv=el('button','calbtn','‹'),nx=el('button','calbtn','›');
-    pv.setAttribute('aria-label','前の月');nx.setAttribute('aria-label','次の月');
-    pv.addEventListener('click',function(){calM--;if(calM<0){calM=11;calY--}showHome()});
-    nx.addEventListener('click',function(){calM++;if(calM>11){calM=0;calY++}showHome()});
-    nav.appendChild(pv);nav.appendChild(el('div','calttl',calY+'年'+(calM+1)+'月'));nav.appendChild(nx);
-    box.appendChild(nav);
-    var g=el('div','grid');
-    ['日','月','火','水','木','金','土'].forEach(function(w,i){g.appendChild(el('div','wd'+(i===0?' sun':i===6?' sat':''),w))});
-    var first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate();
-    for(var i=0;i<first;i++)g.appendChild(el('div','pad'));
-    for(var d=1;d<=days;d++){(function(d){
-      var k=calY+'-'+(calM+1)+'-'+d,c=cnt[k]||0;
-      var b=el('button','day'+(c?' has':'')+(k===selDay?' sel':'')+(k===todayK?' today':''));
-      b.appendChild(el('span','dn',String(d)));
-      if(c>1)b.appendChild(el('span','badge',String(c)));
-      b.setAttribute('aria-label',(calM+1)+'月'+d+'日'+(c?' 録音'+c+'件':''));
-      b.addEventListener('click',function(){selDay=k;showHome()});
-      g.appendChild(b);
-    })(d)}
-    box.appendChild(g);main.appendChild(box);
-    var p=selDay.split('-');
-    main.appendChild(el('h2','dayh',(+p[1])+'月'+(+p[2])+'日の録音'));
-    var list=secMemos().filter(function(m){return dkey(m.created)===selDay});
-    if(!list.length)main.appendChild(el('div','empty','この日の録音はありません'));
-    return list;
+  function spawn() {
+    const g = gen, r = new SR();
+    rec = r;
+    r.lang = 'ja-JP';
+    r.continuous = false;
+    r.interimResults = true;
+    r.onresult = e => {
+      if (g !== gen) return;
+      let t = '';
+      for (let i = 0; i < e.results.length; i++) t = join(t, e.results[i][0].transcript);
+      cur = join(base, t);
+      if (onText) onText(cur);
+    };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') active = false; };
+    r.onend = () => {
+      if (!active || g !== gen) return;
+      base = cur;
+      spawn();
+    };
+    try { r.start(); } catch (e) { active = false; }
   }
 
-  /* views */
-  function kindOf(m){return m.kind||'memo'}
-  function secMemos(){return memos.filter(function(m){return kindOf(m)===sec})}
-  function curList(){
-    var sm=secMemos();
-    if(view==='cal'){var k=selDay||dkey(Date.now());return sm.filter(function(m){return dkey(m.created)===k})}
-    return sm;
+  return {
+    start(cb) {
+      if (!SR) return false;
+      gen++; active = true; base = cur = ''; onText = cb;
+      spawn();
+      return true;
+    },
+    stop() {
+      const was = active || !!rec;
+      active = false;
+      if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
+      return new Promise(r => setTimeout(() => r(cur), was ? 600 : 0)); // 最後の結果を待つ
+    }
+  };
+})();
+
+/* ================= state & elements ================= */
+let memos = [];
+let sec = 'memo', view = 'tl';
+let calY = null, calM = 0, selDay = null;
+let selMode = false, sel = {}, confirmDel = false, swallowClick = false;
+let openId = null, curUrl = null;
+
+const hd = $('hd'), main = $('main'), fab = $('fab');
+const sheet = $('sheet'), timeEl = $('time'), hint = $('hint'), live = $('live'), keepEl = $('keep');
+const cv = $('meter'), ctx = cv.getContext('2d');
+const selbar = $('selbar'), aibtn = $('aibtn'), aisheet = $('aisheet');
+const aix = $('aix'), aimic = $('aimic'), aiprev = $('aiprev'), aimsg = $('aimsg'), aicopy = $('aicopy'), aishare = $('aishare');
+
+fab.innerHTML = MIC.replace('width="22" height="22"', 'width="28" height="28"');
+
+const secMemos = () => memos.filter(m => kindOf(m) === sec);
+const curList = () => {
+  const l = secMemos();
+  if (view !== 'cal') return l;
+  const k = selDay || dkey(Date.now());
+  return l.filter(m => dkey(m.created) === k);
+};
+const resetSelect = () => { selMode = false; sel = {}; confirmDel = false; };
+
+/* ================= home ================= */
+function renderHd() {
+  hd.innerHTML = '';
+  selbar.hidden = !selMode;
+  const total = secMemos().length;
+
+  if (!selMode) {
+    hd.append(el('h1', '', 'ボイスメモ'), el('span', 'count', total ? total + '件' : ''));
+    if (total) {
+      const b = el('button', 'hbtn', '選択');
+      b.onclick = () => { selMode = true; sel = {}; confirmDel = false; showHome(); };
+      hd.append(b);
+    }
+    return;
   }
-  function renderHd(){
-    hd.innerHTML='';selbar.hidden=!selMode;
-    if(!selMode){
-      hd.appendChild(el('h1','','ボイスメモ'));
-      hd.appendChild(el('span','count',secMemos().length?secMemos().length+'件':''));
-      if(secMemos().length){var sb=el('button','hbtn','選択');sb.addEventListener('click',function(){selMode=true;sel={};confirmDel=false;showHome()});hd.appendChild(sb)}
+
+  const n = Object.keys(sel).length;
+  aibtn.disabled = !n;
+  aibtn.textContent = n ? 'AIに相談(' + n + '件)' : 'AIに相談(メモを選んでください)';
+
+  const cancel = el('button', 'hbtn', 'キャンセル');
+  cancel.onclick = () => { resetSelect(); showHome(); };
+
+  const all = el('button', 'hbtn', 'すべて');
+  all.onclick = () => {
+    const l = curList();
+    confirmDel = false;
+    sel = n === l.length ? {} : Object.fromEntries(l.map(m => [m.id, true]));
+    showHome();
+  };
+
+  const del = el('button', 'hbtn' + (confirmDel ? ' warn' : ''), confirmDel ? n + '件を削除する' : '削除');
+  del.disabled = !n;
+  del.onclick = () => {
+    if (!confirmDel) { confirmDel = true; renderHd(); return; }
+    memos = memos.filter(m => !sel[m.id] || (dbDel(m.id), false));
+    resetSelect();
+    showHome();
+  };
+
+  hd.append(cancel, el('h1', 'ttlc', n ? n + '件を選択中' : 'メモを選択'), all, del);
+}
+
+function rowEl(m) {
+  const b = el('button', 'row' + (sel[m.id] ? ' sel' : ''));
+  const ck = el('span', 'ck', '✓');
+  ck.style.display = selMode ? '' : 'none';
+  const av = el('span', 'av');
+  av.style.background = COLOR[kindOf(m)];
+  av.innerHTML = MIC;
+  const mid = el('span', 'mid');
+  mid.append(el('div', 'name', m.title),
+             el('div', 'sub', (m.blob ? fmt(m.duration) + '  ' : '') + (m.text || '音声メッセージ')));
+  b.append(ck, av, mid, el('span', 'when', whenShort(m.created)));
+
+  /* 長押しで選択モードへ */
+  let timer = 0, x = 0, y = 0;
+  const stopTimer = () => clearTimeout(timer);
+  b.addEventListener('pointerdown', e => {
+    if (selMode) return;
+    x = e.clientX; y = e.clientY;
+    timer = setTimeout(() => {
+      if (navigator.vibrate) navigator.vibrate(30);
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 600);
+      selMode = true; sel = { [m.id]: true }; confirmDel = false;
+      showHome();
+    }, 500);
+  });
+  b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stopTimer(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, stopTimer));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+
+  b.addEventListener('click', () => {
+    if (swallowClick) return;
+    if (!selMode) return showDetail(m.id);
+    confirmDel = false;
+    if (sel[m.id]) delete sel[m.id]; else sel[m.id] = true;
+    b.classList.toggle('sel', !!sel[m.id]);
+    renderHd();
+  });
+  return b;
+}
+
+function drawCal() {
+  const now = new Date(), todayK = dkey(now.getTime());
+  if (calY == null) { calY = now.getFullYear(); calM = now.getMonth(); }
+  if (selDay == null) selDay = todayK;
+
+  const cnt = {};
+  secMemos().forEach(m => { const k = dkey(m.created); cnt[k] = (cnt[k] || 0) + 1; });
+
+  const box = el('div', 'cal'), nav = el('div', 'calnav');
+  const move = d => () => {
+    calM += d;
+    if (calM < 0) { calM = 11; calY--; } else if (calM > 11) { calM = 0; calY++; }
+    showHome();
+  };
+  const pv = el('button', 'calbtn', '‹'), nx = el('button', 'calbtn', '›');
+  pv.setAttribute('aria-label', '前の月'); nx.setAttribute('aria-label', '次の月');
+  pv.onclick = move(-1); nx.onclick = move(1);
+  nav.append(pv, el('div', 'calttl', calY + '年' + (calM + 1) + '月'), nx);
+
+  const g = el('div', 'grid');
+  ['日', '月', '火', '水', '木', '金', '土'].forEach((w, i) => g.append(el('div', 'wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), w)));
+  const first = new Date(calY, calM, 1).getDay(), days = new Date(calY, calM + 1, 0).getDate();
+  for (let i = 0; i < first; i++) g.append(el('div'));
+  for (let d = 1; d <= days; d++) {
+    const k = calY + '-' + (calM + 1) + '-' + d, c = cnt[k] || 0;
+    const b = el('button', 'day' + (c ? ' has' : '') + (k === selDay ? ' sel' : '') + (k === todayK ? ' today' : ''));
+    b.append(el('span', 'dn', String(d)));
+    if (c > 1) b.append(el('span', 'badge', String(c)));
+    b.setAttribute('aria-label', (calM + 1) + '月' + d + '日' + (c ? ' 録音' + c + '件' : ''));
+    b.onclick = () => { selDay = k; showHome(); };
+    g.append(b);
+  }
+  box.append(nav, g);
+  main.append(box);
+
+  const p = selDay.split('-');
+  main.append(el('h2', 'dayh', (+p[1]) + '月' + (+p[2]) + '日の録音'));
+  const list = curList();
+  if (!list.length) main.append(el('div', 'empty', 'この日の録音はありません'));
+  return list;
+}
+
+function showHome() {
+  openId = null;
+  if (curUrl) { URL.revokeObjectURL(curUrl); curUrl = null; }
+  fab.hidden = selMode;
+
+  const visible = new Set(curList().map(m => m.id));
+  Object.keys(sel).forEach(k => { if (!visible.has(k)) delete sel[k]; });
+  if (!secMemos().length) resetSelect();
+  renderHd();
+  main.innerHTML = '';
+
+  const tabs = el('div', 'tabs');
+  Object.keys(LABEL).forEach(k => {
+    const b = el('button', 'tab' + (sec === k ? ' on' : ''), LABEL[k]);
+    b.onclick = () => { if (sec !== k) { sec = k; resetSelect(); showHome(); } };
+    tabs.append(b);
+  });
+
+  const seg = el('div', 'seg');
+  [['tl', 'リスト'], ['cal', 'カレンダー']].forEach(([k, t]) => {
+    const b = el('button', 'segb' + (view === k ? ' on' : ''), t);
+    b.onclick = () => { view = k; showHome(); };
+    seg.append(b);
+  });
+  const ex = el('button', 'segb', '書き出し'); ex.onclick = exportAll;
+  const im = el('button', 'segb', '読み込み'); im.onclick = () => $('impf').click();
+  seg.append(ex, im);
+  main.append(tabs, seg);
+
+  let list;
+  if (view === 'cal') {
+    list = drawCal();
+  } else {
+    list = secMemos();
+    if (!list.length) {
+      main.append(el('div', 'empty', sec === 'diary'
+        ? 'まだ日記がありません。右下のボタンで、今日のことを話してみましょう。'
+        : 'まだメモがありません。右下のボタンで録音を始めましょう。'));
       return;
     }
-    var n=Object.keys(sel).length;
-    aibtn.disabled=!n;aibtn.textContent=n?'AIに相談('+n+'件)':'AIに相談(メモを選んでください)';
-    var cx=el('button','hbtn','キャンセル');
-    cx.addEventListener('click',function(){selMode=false;sel={};confirmDel=false;showHome()});
-    var all=el('button','hbtn','すべて');
-    all.addEventListener('click',function(){
-      var l=curList();confirmDel=false;
-      if(n===l.length){sel={}}else{l.forEach(function(m){sel[m.id]=true})}
-      showHome();
-    });
-    var del=el('button','hbtn'+(confirmDel?' warn':''),confirmDel?n+'件を削除する':'削除');
-    del.disabled=!n;
-    del.addEventListener('click',function(){
-      if(!confirmDel){confirmDel=true;renderHd();return}
-      memos=memos.filter(function(m){if(sel[m.id]){dbDel(m.id);return false}return true});
-      selMode=false;sel={};confirmDel=false;showHome();
-    });
-    hd.appendChild(cx);hd.appendChild(el('h1','ttlc',n?n+'件を選択中':'メモを選択'));hd.appendChild(all);hd.appendChild(del);
   }
-  function showHome(){
-    openId=null;pending=false;
-    if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
-    fab.hidden=selMode;
-    var ids={};curList().forEach(function(m){ids[m.id]=true});
-    Object.keys(sel).forEach(function(k){if(!ids[k])delete sel[k]});
-    if(!secMemos().length){selMode=false;sel={};confirmDel=false}
-    renderHd();
-    main.innerHTML='';
-    var tabs=el('div','tabs');
-    [['memo','メモ'],['diary','日記']].forEach(function(t){
-      var b=el('button','tab'+(sec===t[0]?' on':''),t[1]);
-      b.addEventListener('click',function(){if(sec===t[0])return;sec=t[0];selMode=false;sel={};confirmDel=false;showHome()});tabs.appendChild(b);
-    });
-    main.appendChild(tabs);
-    var seg=el('div','seg');
-    [['tl','リスト'],['cal','カレンダー']].forEach(function(t){
-      var b=el('button','segb'+(view===t[0]?' on':''),t[1]);
-      b.addEventListener('click',function(){view=t[0];showHome()});seg.appendChild(b);
-    });
-    seg.style.flexWrap='wrap';
-    var ex=el('button','segb','書き出し');ex.addEventListener('click',exportAll);
-    var im=el('button','segb','読み込み');im.addEventListener('click',function(){$('impf').click()});
-    seg.appendChild(ex);seg.appendChild(im);
-    main.appendChild(seg);
-    var sm=secMemos(),src=sm;
-    if(view==='cal'){src=drawCal()}
-    else if(!sm.length){main.appendChild(el('div','empty',sec==='diary'?'まだ日記がありません。右下のボタンで、今日のことを話してみましょう。':'まだメモがありません。右下のボタンで録音を始めましょう。'));return}
-    var ul=el('ul','tl');
-    src.forEach(function(m,i){
-      var li=document.createElement('li');
-      var b=el('button','row'+(sel[m.id]?' sel':''));var ck=el('span','ck','✓');ck.setAttribute('aria-hidden','true');if(!selMode)ck.style.display='none';
-      var av=el('span','av');av.style.background=color(m);av.innerHTML=MIC;
-      var mid=el('span','mid');
-      mid.appendChild(el('div','name',m.title));
-      mid.appendChild(el('div','sub',(m.blob?fmt(m.duration)+'  ':'')+(m.text||'音声メッセージ')));
-      b.appendChild(ck);b.appendChild(av);b.appendChild(mid);b.appendChild(el('span','when',whenShort(m.created)));
-      b.addEventListener('pointerdown',function(e){
-        lp=false;clearTimeout(lpT);if(selMode)return;
-        b._x=e.clientX;b._y=e.clientY;
-        lpT=setTimeout(function(){
-          lp=true;try{if(navigator.vibrate)navigator.vibrate(15)}catch(_){}
-          selMode=true;sel={};sel[m.id]=true;confirmDel=false;showHome();
-        },500);
-      });
-      b.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-b._x)>10||Math.abs(e.clientY-b._y)>10)clearTimeout(lpT)});
-      ['pointerup','pointercancel','pointerleave'].forEach(function(t){b.addEventListener(t,function(){clearTimeout(lpT)})});
-      b.addEventListener('contextmenu',function(e){e.preventDefault()});
-      b.addEventListener('click',function(){
-        if(lp){lp=false;return}
-        if(!selMode){showDetail(m.id);return}
-        confirmDel=false;
-        if(sel[m.id]){delete sel[m.id]}else{sel[m.id]=true}
-        b.classList.toggle('sel',!!sel[m.id]);renderHd();
-      });
-      li.appendChild(b);ul.appendChild(li);
-    });
-    main.appendChild(ul);
-  }
-  function showDetail(id){
-    var m=memos.filter(function(x){return x.id===id})[0];if(!m)return showHome();
-    openId=id;pending=false;fab.hidden=true;
-    hd.innerHTML='';
-    var back=el('button','back','‹');back.setAttribute('aria-label','一覧に戻る');back.addEventListener('click',showHome);
-    hd.appendChild(back);hd.appendChild(el('h1','',kindOf(m)==='diary'?'日記':'メモ'));
-    main.innerHTML='';
-    var d=el('div','detail');
-    var av=el('div','av');av.style.background=color(m);av.innerHTML=MIC;
-    var ti=el('input','ttl');ti.value=m.title;ti.setAttribute('aria-label','タイトル');
-    ti.addEventListener('input',function(){
-      var v=ti.value,nc=core(v);if(!nc)return;
-      if(mirrors(m)){m.text=nc+(m.text||'').slice(core(m.title).length);ta.value=m.text}
-      m.title=v;
-    });
-    ti.addEventListener('change',function(){m.title=ti.value.trim()||'無題のメモ';ti.value=m.title;dbPut(m)});
-    var au=document.createElement('audio');au.controls=true;if(m.blob){curUrl=URL.createObjectURL(m.blob);au.src=curUrl}
-    var del=el('button','del','削除');
-    del.addEventListener('click',function(){
-      if(!pending){pending=true;del.textContent='本当に削除する';del.classList.add('warn');return}
-      memos=memos.filter(function(x){return x.id!==m.id});dbDel(m.id);showHome();
-    });
-    var txh=el('div','txh','文字起こし');
-    var ta=document.createElement('textarea');ta.className='tx';ta.rows=5;ta.value=m.text||'';ta.placeholder='文字起こしはありません';ta.setAttribute('aria-label','文字起こし');
-    ta.addEventListener('input',function(){
-      var nv=ta.value,ov=m.text||'';if(!nv)return;
-      if(mirrors(m)){
-        var n=core(m.title).length,L=ov.length,N=nv.length,p=0,s=0;
-        while(p<L&&p<N&&ov[p]===nv[p])p++;
-        while(s<L-p&&s<N-p&&ov[L-1-s]===nv[N-1-s])s++;
-        if(p<n||L<=n){
-          var cl=(L-s<=n)?n+N-L:16;cl=Math.max(1,Math.min(cl,N));
-          m.title=nv.slice(0,cl)+(N>cl?'…':'');ti.value=m.title;
-        }
+  const ul = el('ul', 'tl');
+  list.forEach(m => { const li = el('li'); li.append(rowEl(m)); ul.append(li); });
+  main.append(ul);
+}
+
+/* ================= detail ================= */
+function showDetail(id) {
+  const m = memos.find(x => x.id === id);
+  if (!m) return showHome();
+  openId = id;
+  fab.hidden = true;
+
+  hd.innerHTML = '';
+  const back = el('button', 'back', '‹');
+  back.setAttribute('aria-label', '一覧に戻る');
+  back.onclick = showHome;
+  hd.append(back, el('h1', '', LABEL[kindOf(m)]));
+
+  const av = el('div', 'av');
+  av.style.background = COLOR[kindOf(m)];
+  av.innerHTML = MIC;
+
+  const ti = el('input', 'ttl');
+  ti.value = m.title;
+  ti.setAttribute('aria-label', 'タイトル');
+
+  const ta = el('textarea', 'tx');
+  ta.rows = 5; ta.value = m.text || ''; ta.placeholder = '文字起こしはありません';
+  ta.setAttribute('aria-label', '文字起こし');
+
+  /* 見出し ⇄ 本文の先頭 を連動させる */
+  ti.addEventListener('input', () => {
+    const v = ti.value, nc = core(v);
+    if (!nc) return;
+    if (mirrors(m)) { m.text = nc + (m.text || '').slice(core(m.title).length); ta.value = m.text; }
+    m.title = v;
+  });
+  ti.addEventListener('change', () => { m.title = ti.value.trim() || '無題のメモ'; ti.value = m.title; dbPut(m); });
+
+  ta.addEventListener('input', () => {
+    const nv = ta.value, ov = m.text || '';
+    if (!nv) return;
+    if (mirrors(m)) {
+      const n = core(m.title).length, L = ov.length, N = nv.length;
+      let p = 0, s = 0;
+      while (p < L && p < N && ov[p] === nv[p]) p++;
+      while (s < L - p && s < N - p && ov[L - 1 - s] === nv[N - 1 - s]) s++;
+      if (p < n || L <= n) {
+        const cl = Math.max(1, Math.min(L - s <= n ? n + N - L : 16, N));
+        m.title = nv.slice(0, cl) + (N > cl ? '…' : '');
+        ti.value = m.title;
       }
-      m.text=nv;
-    });
-    ta.addEventListener('change',function(){m.text=ta.value.trim();dbPut(m)});
-    d.appendChild(av);d.appendChild(ti);d.appendChild(el('div','dm',whenLong(m.created)+'  ・  '+fmt(m.duration)));if(m.blob)d.appendChild(au);d.appendChild(txh);d.appendChild(ta);d.appendChild(del);
-    main.appendChild(d);
-  }
-
-  /* meter */
-  function sizeCanvas(){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d}
-  function draw(){
-    var w=cv.width,h=cv.height,bars=40,gap=w/bars;ctx.clearRect(0,0,w,h);
-    var data=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(data);
-    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--rec');
-    for(var i=0;i<bars;i++){var v=data[Math.floor(i*data.length*0.6/bars)]/255,bh=Math.max(3,v*h);ctx.fillRect(i*gap+gap*.2,(h-bh)/2,gap*.6,bh)}
-    raf=requestAnimationFrame(draw);
-  }
-
-  /* recording */
-  async function start(){
-    if(!navigator.mediaDevices||!window.MediaRecorder){alert0('このブラウザでは録音に対応していません');return}
-    sheet.hidden=false;timeEl.textContent='00:00';say('マイクを準備中…');sttStart();
-    chunks=[];discard=false;
-    if(sttMode==='s'&&!keepEl.checked){
-      txtOnly=true;t0=Date.now();
-      tick=setInterval(function(){timeEl.textContent=fmt((Date.now()-t0)/1000)},250);
-      say('録音中…(文字起こし中)');return;
     }
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-    catch(e){sttStop();say('マイクを使えません。ブラウザのマイク許可を確認してください',true);return}
-    var type=pickType();rec=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
-    chunks=[];discard=false;
-    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-    rec.onstop=finish;
-    try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);sizeCanvas();draw()}catch(e){}
-    rec.start();t0=Date.now();
-    tick=setInterval(function(){timeEl.textContent=fmt((Date.now()-t0)/1000)},250);
-    say(sttMode?'録音中…(文字起こし中)':'録音中…(この環境では文字起こしできません)');
-  }
-  function alert0(t){sheet.hidden=false;say(t,true)}
-  function halt(){
-    clearInterval(tick);cancelAnimationFrame(raf);
-    if(txtOnly){txtOnly=false;finish();return}
-    if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;
-    if(ac){try{ac.close()}catch(e){}ac=null}
-    if(rec&&rec.state!=='inactive')rec.stop();else{sheet.hidden=true;sttStop()}
-  }
-  function finish(){
-    sheet.hidden=true;
-    var dur=(Date.now()-t0)/1000;
-    sttStop().then(function(){if(discard)return;var d=new Date(),rid='m'+d.getTime();if(view==='cal'&&selDay){var q=selDay.split('-');d.setFullYear(+q[0],+q[1]-1,+q[2])}
-    var m={id:rid,title:(sec==='diary'?'日記 ':'メモ ')+(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d),created:d.getTime(),kind:sec,duration:dur,blob:chunks.length?new Blob(chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null};
-    m.text=(tFinal+tPart).trim();
-    if(!m.text&&!m.blob){showHome();return}
-    if(m.text&&!keepEl.checked){m.blob=null;m.title=m.text.length>16?m.text.slice(0,16)+'…':m.text}
-    memos.push(m);memos.sort(function(a,b){return b.created-a.created});dbPut(m);showHome();});
-  }
-  var keepEl=$('keep');try{keepEl.checked=localStorage.getItem('vm-keep')==='1'}catch(e){}
-  keepEl.addEventListener('change',function(){try{localStorage.setItem('vm-keep',keepEl.checked?'1':'0')}catch(e){}});
-  /* speech to text: live dictation while recording */
-  var sttSink=null;
-  function updLive(){if(sttSink){sttSink(tFinal+tPart);return}live.textContent=tFinal+tPart;live.scrollTop=live.scrollHeight}
-  try{if(window.claude&&claude.use)claude.use('dictation').then(function(d){dict=d;if(!d)return;d.onPartial(function(e){tPart=e.text||'';updLive()});d.onFinal(function(e){tFinal+=e.text||'';tPart='';updLive()})}).catch(function(){})}catch(e){}
-  function sttStart(){
-    tFinal='';tPart='';tBase='';updLive();sttMode='';
-    if(dict){sttMode='d';try{dict.start().catch(function(){sttMode=''})}catch(e){sttMode=''}return}
-    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-    try{srec=new SR();srec.lang='ja-JP';srec.continuous=true;srec.interimResults=true;
-      srec.onresult=function(e){var f='',p='';for(var i=0;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)f+=r[0].transcript;else p+=r[0].transcript}tFinal=tBase+f;tPart=p;updLive()};
-      srec.onerror=function(){};var me=srec;srec.onend=function(){if(sttMode==='s'&&srec===me){tBase=tFinal+tPart;tPart='';try{me.start()}catch(e){}}};srec.start();sttMode='s'}catch(e){srec=null}
-  }
-  function sttStop(){
-    var m=sttMode;sttMode='';
-    if(m==='d'&&dict)return dict.stop().catch(function(){});
-    if(srec){var s=srec;srec=null;try{s.stop()}catch(e){}}
-    return new Promise(function(r){setTimeout(r,m==='s'?600:0)});
-  }
-  /* consult AI: speak or type a question, attach selected memos, then copy / share */
-  var selbar=$('selbar'),aibtn=$('aibtn'),aisheet=$('aisheet'),aix=$('aix'),aimic=$('aimic'),aiprev=$('aiprev'),aimsg=$('aimsg'),aicopy=$('aicopy'),aishare=$('aishare');
-  var aiBase='',listening=false;
-  function chosenMemos(){return memos.filter(function(m){return sel[m.id]}).sort(function(a,b){return a.created-b.created})}
-  function buildPrompt(){
-    var all=chosenMemos(),t=all.filter(function(m){return m.text}),x=aix.value.trim();
-    var lb=all.length&&all.every(function(m){return kindOf(m)==='diary'})?'日記':'メモ';
-    var p='次の'+lb+'をもとに相談させてください。\n\n■相談したいこと\n'+(x||'(未入力)')+'\n\n■'+lb+'('+t.length+'件)\n\n';
-    t.forEach(function(m,i){p+='【'+lb+(i+1)+'】'+whenLong(m.created)+'\n'+m.text+'\n\n'});
-    aiprev.value=t.length?p.trim():'';
-    var skipped=all.length-t.length;
-    aicopy.disabled=aishare.disabled=!t.length;
-    aimsg.textContent=!t.length?'選んだメモに文字起こしがありません。':(skipped?'文字起こしのない音声メモ'+skipped+'件は含まれていません。':'コピーして、Claudeアプリに貼り付けて送信してください。');
-  }
-  function micUI(){aimic.classList.toggle('on',listening);aimic.innerHTML=MIC+' '+(listening?'話し終わったら止める':'音声で入力')}
-  function micStop(){
-    if(!listening)return Promise.resolve();
-    listening=false;micUI();
-    return sttStop().then(function(){sttSink=null});
-  }
-  aimic.addEventListener('click',function(){
-    if(listening){micStop();return}
-    aiBase=aix.value?aix.value.replace(/\s+$/,'')+'\n':'';
-    sttSink=function(t){aix.value=aiBase+t;buildPrompt()};
-    sttStart();
-    if(!sttMode){sttSink=null;aimsg.textContent='この環境では音声入力できません。文字で入力してください。';return}
-    listening=true;micUI();
+    m.text = nv;
   });
-  aix.addEventListener('input',function(){if(listening)micStop();buildPrompt()});
-  aibtn.addEventListener('click',function(){if(!Object.keys(sel).length)return;aix.value='';aisheet.hidden=false;listening=false;micUI();buildPrompt()});
-  $('aiclose').addEventListener('click',function(){micStop();aisheet.hidden=true});
-  function copyText(t){
-    var p=(navigator.clipboard&&navigator.clipboard.writeText)?navigator.clipboard.writeText(t):Promise.reject();
-    return p.catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)});
-  }
-  aicopy.addEventListener('click',function(){micStop().then(function(){return copyText(aiprev.value)}).then(function(){aimsg.textContent='コピーしました。Claudeアプリに貼り付けて送信してください。'})});
-  if(navigator.share){aishare.addEventListener('click',function(){micStop().then(function(){navigator.share({text:aiprev.value}).catch(function(){})})})}else{aishare.style.display='none'}
-  /* swipe left/right to switch メモ / 日記 */
-  (function(){
-    var x0=0,y0=0,ok=false,SECS=['memo','diary'];
-    document.addEventListener('touchstart',function(e){
-      var t=e.target;
-      ok=e.touches.length===1&&openId===null&&!selMode&&sheet.hidden&&aisheet.hidden&&!(t.closest&&t.closest('input,textarea,audio'));
-      if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY}
-    },{passive:true});
-    document.addEventListener('touchend',function(e){
-      if(!ok)return;ok=false;
-      var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
-      if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;
-      var j=SECS.indexOf(sec)+(dx<0?1:-1);
-      if(j<0||j>=SECS.length)return;
-      sec=SECS[j];selMode=false;sel={};confirmDel=false;showHome();
-      if(main.animate)main.animate([{transform:'translateX('+(dx<0?28:-28)+'px)',opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
-    },{passive:true});
-  })();
-  /* backup: export / import */
-  function blobToUrl(b){return new Promise(function(r){if(!b)return r(null);var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)})}
-  function exportAll(){
-    Promise.all(memos.map(function(m){return blobToUrl(m.blob).then(function(u){var c=Object.assign({},m);c.blob=u;return c})})).then(function(list){
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(list)],{type:'application/json'}));
-      a.download='voice-memo-backup-'+dkey(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();
-    });
-  }
-  $('impf').addEventListener('change',function(){
-    var file=this.files[0];this.value='';if(!file)return;
-    var f=new FileReader();f.onload=function(){
-      var list;try{list=JSON.parse(f.result)}catch(e){alert('ファイルを読み込めませんでした');return}
-      var have={};memos.forEach(function(m){have[m.id]=1});
-      Promise.all(list.filter(function(m){return !have[m.id]}).map(function(m){
-        return (m.blob?fetch(m.blob).then(function(r){return r.blob()}):Promise.resolve(null)).then(function(b){m.blob=b;memos.push(m);dbPut(m)});
-      })).then(function(){memos.sort(function(a,b){return b.created-a.created});showHome()});
-    };f.readAsText(file);
-  });
-  fab.addEventListener('click',start);
-  $('stop').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=false;halt()}else{sheet.hidden=true}});
-  $('cancel').addEventListener('click',function(){if(txtOnly||(rec&&rec.state==='recording')){discard=true;halt()}else{sheet.hidden=true}});
+  ta.addEventListener('change', () => { m.text = ta.value.trim(); dbPut(m); });
 
-  openDB().then(function(d){
-    db=d;
-    if(!db)alert('この環境ではメモを保存できません。シークレットモードでないか確認してください。');
-    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-    return dbAll();
-  }).then(function(all){memos=all.sort(function(a,b){return b.created-a.created});showHome()});
+  let armed = false;
+  const del = el('button', 'del', '削除');
+  del.onclick = () => {
+    if (!armed) { armed = true; del.textContent = '本当に削除する'; del.classList.add('warn'); return; }
+    memos = memos.filter(x => x.id !== m.id);
+    dbDel(m.id);
+    showHome();
+  };
+
+  const d = el('div', 'detail');
+  d.append(av, ti, el('div', 'dm', whenLong(m.created) + '  ・  ' + fmt(m.duration)));
+  if (m.blob) {
+    const au = el('audio');
+    au.controls = true;
+    curUrl = URL.createObjectURL(m.blob);
+    au.src = curUrl;
+    d.append(au);
+  }
+  d.append(el('div', 'txh', '文字起こし'), ta, del);
+  main.innerHTML = '';
+  main.append(d);
+}
+
+/* ================= recording ================= */
+let rec = null, chunks = [], stream = null, ac = null, an = null;
+let raf = 0, tick = 0, t0 = 0, discard = false, textOnly = false, recAt = 0;
+
+const setHint = (t, err) => { hint.textContent = t; hint.className = 'hint' + (err ? ' err' : ''); };
+const pickType = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
+  .find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+
+/* カレンダー表示中は、選んでいる日付(時刻は現在時刻)で保存する */
+function createdAt() {
+  const n = new Date();
+  if (view !== 'cal' || !selDay) return n.getTime();
+  const [y, mo, d] = selDay.split('-').map(Number);
+  return new Date(y, mo - 1, d, n.getHours(), n.getMinutes(), n.getSeconds()).getTime();
+}
+
+function sizeCanvas() {
+  const r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+  cv.width = r.width * k; cv.height = r.height * k;
+}
+function drawMeter() {
+  const w = cv.width, h = cv.height, bars = 40, gap = w / bars;
+  const data = new Uint8Array(an.frequencyBinCount);
+  an.getByteFrequencyData(data);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--rec');
+  for (let i = 0; i < bars; i++) {
+    const v = data[Math.floor(i * data.length * 0.6 / bars)] / 255, bh = Math.max(3, v * h);
+    ctx.fillRect(i * gap + gap * .2, (h - bh) / 2, gap * .6, bh);
+  }
+  raf = requestAnimationFrame(drawMeter);
+}
+function startClock() {
+  t0 = Date.now();
+  tick = setInterval(() => { timeEl.textContent = fmt((Date.now() - t0) / 1000); }, 250);
+}
+
+async function startRec() {
+  sheet.hidden = false;
+  if (!navigator.mediaDevices || !window.MediaRecorder) return setHint('このブラウザでは録音に対応していません', true);
+
+  recAt = createdAt();
+  rec = null; chunks = []; discard = false;
+  timeEl.textContent = '00:00';
+  live.textContent = '';
+  setHint('マイクを準備中…');
+
+  const stt = Speech.start(t => { live.textContent = t; live.scrollTop = live.scrollHeight; });
+
+  /* 文字起こしだけなら、マイクを二重に使わない(Androidで競合するため) */
+  if (stt && !keepEl.checked) {
+    textOnly = true;
+    startClock();
+    return setHint('録音中…(文字起こし中)');
+  }
+
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { Speech.stop(); return setHint('マイクを使えません。ブラウザのマイク許可を確認してください', true); }
+
+  const type = pickType();
+  rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = finish;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    an = ac.createAnalyser(); an.fftSize = 256;
+    ac.createMediaStreamSource(stream).connect(an);
+    sizeCanvas(); drawMeter();
+  } catch (e) {}
+  rec.start();
+  startClock();
+  setHint(stt ? '録音中…(文字起こし中)' : '録音中…(この環境では文字起こしできません)');
+}
+
+function halt() {
+  clearInterval(tick);
+  cancelAnimationFrame(raf);
+  if (textOnly) { textOnly = false; return finish(); }
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  if (ac) { ac.close().catch(() => {}); ac = null; }
+  if (rec && rec.state !== 'inactive') rec.stop();
+  else { sheet.hidden = true; Speech.stop(); }
+}
+
+function finish() {
+  sheet.hidden = true;
+  const dur = (Date.now() - t0) / 1000;
+  Speech.stop().then(text => {
+    if (discard) return;
+    text = text.trim();
+    const blob = chunks.length ? new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/webm' }) : null;
+    if (!text && !blob) return;
+
+    const d = new Date(recAt);
+    const m = {
+      id: 'm' + Date.now(), kind: sec, created: recAt, duration: dur, blob, text,
+      title: LABEL[sec] + ' ' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm(d)
+    };
+    if (text && !keepEl.checked) {            // 文字だけ保存
+      m.blob = null;
+      m.title = text.length > 16 ? text.slice(0, 16) + '…' : text;
+    }
+    memos.push(m);
+    memos.sort((a, b) => b.created - a.created);
+    dbPut(m);
+    showHome();
+  });
+}
+
+try { keepEl.checked = localStorage.getItem('vm-keep') === '1'; } catch (e) {}
+keepEl.onchange = () => { try { localStorage.setItem('vm-keep', keepEl.checked ? '1' : '0'); } catch (e) {} };
+
+const recording = () => textOnly || (rec && rec.state === 'recording');
+fab.onclick = startRec;
+$('stop').onclick = () => { if (recording()) { discard = false; halt(); } else sheet.hidden = true; };
+$('cancel').onclick = () => { if (recording()) { discard = true; halt(); } else sheet.hidden = true; };
+
+/* ================= AI consult ================= */
+let listening = false, aiBase = '';
+
+function buildPrompt() {
+  const all = memos.filter(m => sel[m.id]).sort((a, b) => a.created - b.created);
+  const withText = all.filter(m => m.text);
+  const lb = all.length && all.every(m => kindOf(m) === 'diary') ? '日記' : 'メモ';
+  let p = '次の' + lb + 'をもとに相談させてください。\n\n■相談したいこと\n' + (aix.value.trim() || '(未入力)') +
+          '\n\n■' + lb + '(' + withText.length + '件)\n\n';
+  withText.forEach((m, i) => { p += '【' + lb + (i + 1) + '】' + whenLong(m.created) + '\n' + m.text + '\n\n'; });
+  aiprev.value = withText.length ? p.trim() : '';
+
+  const skipped = all.length - withText.length;
+  aicopy.disabled = aishare.disabled = !withText.length;
+  aimsg.textContent = !withText.length ? '選んだメモに文字起こしがありません。'
+    : skipped ? '文字起こしのない音声メモ' + skipped + '件は含まれていません。'
+    : 'コピーして、Claudeアプリに貼り付けて送信してください。';
+}
+
+const micUI = () => {
+  aimic.classList.toggle('on', listening);
+  aimic.innerHTML = MIC + ' ' + (listening ? '話し終わったら止める' : '音声で入力');
+};
+const micStop = () => {
+  if (!listening) return Promise.resolve();
+  listening = false; micUI();
+  return Speech.stop();
+};
+
+aimic.onclick = () => {
+  if (listening) return micStop();
+  aiBase = aix.value ? aix.value.replace(/\s+$/, '') + '\n' : '';
+  if (!Speech.start(t => { aix.value = aiBase + t; buildPrompt(); })) {
+    aimsg.textContent = 'この環境では音声入力できません。文字で入力してください。';
+    return;
+  }
+  listening = true; micUI();
+};
+aix.oninput = () => { if (listening) micStop(); buildPrompt(); };
+aibtn.onclick = () => {
+  if (!Object.keys(sel).length) return;
+  aix.value = ''; listening = false; micUI(); buildPrompt();
+  aisheet.hidden = false;
+};
+$('aiclose').onclick = () => { micStop(); aisheet.hidden = true; };
+
+function copyText(t) {
+  const p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject();
+  return p.catch(() => {
+    const ta = el('textarea'); ta.value = t;
+    document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  });
+}
+aicopy.onclick = () => micStop()
+  .then(() => copyText(aiprev.value))
+  .then(() => { aimsg.textContent = 'コピーしました。Claudeアプリに貼り付けて送信してください。'; });
+if (navigator.share) {
+  aishare.onclick = () => micStop().then(() => navigator.share({ text: aiprev.value }).catch(() => {}));
+} else {
+  aishare.style.display = 'none';
+}
+
+/* ================= swipe: メモ ⇄ 日記 ================= */
+(() => {
+  const SECS = Object.keys(LABEL);
+  let x0 = 0, y0 = 0, ok = false;
+  document.addEventListener('touchstart', e => {
+    ok = e.touches.length === 1 && openId === null && !selMode && sheet.hidden && aisheet.hidden &&
+         !(e.target.closest && e.target.closest('input,textarea,audio'));
+    if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!ok) return;
+    ok = false;
+    const c = e.changedTouches[0], dx = c.clientX - x0, dy = c.clientY - y0;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const j = SECS.indexOf(sec) + (dx < 0 ? 1 : -1);
+    if (j < 0 || j >= SECS.length) return;
+    sec = SECS[j];
+    resetSelect();
+    showHome();
+    if (main.animate) main.animate(
+      [{ transform: 'translateX(' + (dx < 0 ? 28 : -28) + 'px)', opacity: .3 }, { transform: 'none', opacity: 1 }],
+      { duration: 200, easing: 'ease-out' });
+  }, { passive: true });
 })();
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+/* ================= backup ================= */
+const blobToUrl = b => new Promise(r => {
+  if (!b) return r(null);
+  const f = new FileReader();
+  f.onload = () => r(f.result);
+  f.readAsDataURL(b);
+});
+
+function exportAll() {
+  Promise.all(memos.map(m => blobToUrl(m.blob).then(u => Object.assign({}, m, { blob: u })))).then(list => {
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(list)], { type: 'application/json' }));
+    a.download = 'voice-memo-backup-' + dkey(Date.now()) + '.json';
+    document.body.append(a); a.click(); a.remove();
+  });
+}
+
+$('impf').onchange = function () {
+  const file = this.files[0];
+  this.value = '';
+  if (!file) return;
+  const f = new FileReader();
+  f.onload = () => {
+    let list;
+    try { list = JSON.parse(f.result); if (!Array.isArray(list)) throw 0; }
+    catch (e) { return alert('ファイルを読み込めませんでした'); }
+    const have = new Set(memos.map(m => m.id));
+    Promise.all(list.filter(m => !have.has(m.id)).map(m =>
+      (m.blob ? fetch(m.blob).then(r => r.blob()) : Promise.resolve(null)).then(b => { m.blob = b; memos.push(m); dbPut(m); })
+    )).then(() => { memos.sort((a, b) => b.created - a.created); showHome(); });
+  };
+  f.readAsText(file);
+};
+
+/* ================= boot ================= */
+openDB().then(d => {
+  db = d;
+  if (!db) alert('この環境ではメモを保存できません。シークレットモードでないか確認してください。');
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  return dbAll();
+}).then(all => {
+  memos = all.sort((a, b) => b.created - a.created);
+  showHome();
+});
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>

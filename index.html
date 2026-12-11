@@ -484,6 +484,7 @@ function showHome() {
   main.innerHTML = '';
   main.append(tabsEl(), toolsEl(), pane);
   drawList(view === 'cal' ? drawCal() : secMemos());
+  prepareShare();
 }
 
 /* ================= detail ================= */
@@ -810,9 +811,9 @@ const blobToUrl = b => new Promise(r => {
   f.readAsDataURL(b);
 });
 
-const backupFile = () =>
+const backupFile = type =>
   Promise.all(memos.map(m => blobToUrl(m.blob).then(u => Object.assign({}, m, { blob: u })))).then(list =>
-    new File([JSON.stringify(list)], 'voice-memo-backup-' + dkey(Date.now()) + '.json', { type: 'application/json' }));
+    new File([JSON.stringify(list)], 'voice-memo-backup-' + dkey(Date.now()) + '.json', { type }));
 
 /* 端末に保存(ダウンロード) */
 const download = f => {
@@ -821,18 +822,28 @@ const download = f => {
   a.download = f.name;
   document.body.append(a); a.click(); a.remove();
 };
-const exportAll = () => backupFile().then(download);
+const exportAll = () => backupFile('application/json').then(download);
 
-/* 共有メニューから保存先(Googleドライブなど)を選んで保存 */
+/* 共有メニューから保存先(Googleドライブなど)を選んで保存。
+   共有はボタンを押した直後でないと開けないため、ファイルは先に作っておく。 */
+let shareFile = null, shareTimer = 0;
+function prepareShare() {
+  shareFile = null;
+  clearTimeout(shareTimer);
+  shareTimer = setTimeout(() => backupFile('text/plain').then(f => { shareFile = f; }), 400);
+}
+
 function saveToDrive() {
-  backupFile().then(f => {
-    if (!(navigator.canShare && navigator.canShare({ files: [f] }))) {
-      download(f);
-      return alert('この環境では共有メニューを開けないため、端末のダウンロードに保存しました。');
-    }
-    return navigator.share({ files: [f], title: 'ボイスメモのバックアップ' }).catch(e => {
-      if (e && e.name !== 'AbortError') alert('保存できませんでした');
-    });
+  const f = shareFile;
+  if (!f) { prepareShare(); return alert('準備中です。少し待ってから、もう一度押してください。'); }
+  if (!(navigator.canShare && navigator.canShare({ files: [f] }))) {
+    download(f);
+    return alert('この環境では共有メニューを開けないため、端末のダウンロードに保存しました。');
+  }
+  navigator.share({ files: [f], title: 'ボイスメモのバックアップ' }).catch(e => {
+    if (e && e.name === 'AbortError') return;
+    download(f);
+    alert('共有メニューを開けなかったため、端末のダウンロードに保存しました。(' + (e && e.name) + ')');
   });
 }
 

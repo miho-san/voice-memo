@@ -155,7 +155,7 @@ canvas{display:block;width:100%;height:56px;margin:12px 0 20px}
   </div>
 </div>
 
-<input type="file" id="impf" accept=".json,application/json" hidden>
+<input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden>
 
 <script>
 (() => {
@@ -811,9 +811,9 @@ const blobToUrl = b => new Promise(r => {
   f.readAsDataURL(b);
 });
 
-const backupFile = type =>
+const backupFile = (type, ext = 'json') =>
   Promise.all(memos.map(m => blobToUrl(m.blob).then(u => Object.assign({}, m, { blob: u })))).then(list =>
-    new File([JSON.stringify(list)], 'voice-memo-backup-' + dkey(Date.now()) + '.json', { type }));
+    new File([JSON.stringify(list)], 'voice-memo-backup-' + dkey(Date.now()) + '.' + ext, { type }));
 
 /* 端末に保存(ダウンロード) */
 const download = f => {
@@ -830,7 +830,7 @@ let shareFile = null, shareTimer = 0;
 function prepareShare() {
   shareFile = null;
   clearTimeout(shareTimer);
-  shareTimer = setTimeout(() => backupFile('text/plain').then(f => { shareFile = f; }), 400);
+  shareTimer = setTimeout(() => backupFile('text/plain', 'txt').then(f => { shareFile = f; }), 400);
 }
 
 function saveToDrive() {
